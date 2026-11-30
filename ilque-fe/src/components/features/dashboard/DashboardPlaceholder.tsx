@@ -3,6 +3,7 @@ import { TodayQuestList } from './TodayQuestList'
 import { QuickTodoList } from './QuickTodoList'
 import { UpcomingEventsList } from './UpcomingEventsList'
 import { CalendarEventsPage } from '../calendar/CalendarEventsPage'
+import { HistoryPage } from '../history/HistoryPage'
 
 import './DashboardPlaceholder.css'
 
@@ -15,6 +16,10 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
 
   if (activePage.key === 'calendar') {
     return <CalendarEventsPage />
+  }
+
+  if (activePage.key === 'history') {
+    return <HistoryPage />
   }
 
   if (activePage.key !== 'today') {
