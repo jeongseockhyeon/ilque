@@ -77,14 +77,8 @@ function HistoryItem({ execution }: { execution: QuestExecutionResponse }) {
         </div>
         <div className="history-entry__content">
           <div className="history-entry__heading">
-            <div>
-              <h3>{execution.questTitleSnapshot}</h3>
-              <span className="history-entry__type">{questTypeLabels[execution.questTypeSnapshot]}</span>
-            </div>
-            <span className={`history-entry__status history-entry__status--${execution.status.toLowerCase()}`}>
-              <StatusIcon aria-hidden="true" size={14} />
-              {statusLabels[execution.status]}
-            </span>
+            <h3>{execution.questTitleSnapshot}</h3>
+            <span className="history-entry__type">{questTypeLabels[execution.questTypeSnapshot]}</span>
           </div>
           <dl className="history-entry__details">
             <div><dt>수행 기간</dt><dd>{formatPeriod(execution)}</dd></div>
@@ -92,6 +86,10 @@ function HistoryItem({ execution }: { execution: QuestExecutionResponse }) {
             {progress !== null && <div><dt>수행량</dt><dd>{progress}</dd></div>}
             <div><dt>획득 EXP</dt><dd>{execution.earnedExp === null ? '-' : `${execution.earnedExp} EXP`}</dd></div>
           </dl>
+          <span className={`history-entry__status history-entry__status--${execution.status.toLowerCase()}`}>
+            <StatusIcon aria-hidden="true" size={14} />
+            {statusLabels[execution.status]}
+          </span>
         </div>
       </article>
     </li>
