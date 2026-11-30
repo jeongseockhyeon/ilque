@@ -3,6 +3,8 @@ package com.ilque.domain.execution.repository;
 import com.ilque.domain.execution.entity.QuestExecution;
 import com.ilque.domain.execution.entity.ExecutionStatus;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,9 +19,11 @@ public interface QuestExecutionRepository extends JpaRepository<QuestExecution, 
 
     boolean existsByQuest_QuestIdAndPeriodStart(Long questId, Instant periodStart);
 
-    List<QuestExecution> findAllByPeriodStartGreaterThanEqualAndPeriodStartLessThanOrderByPeriodStartDescCompletedAtDesc(
+    Page<QuestExecution> findAllByPeriodStartGreaterThanEqualAndPeriodStartLessThanAndStatusIn(
             Instant from,
-            Instant to
+            Instant to,
+            List<ExecutionStatus> statuses,
+            Pageable pageable
     );
 
     List<QuestExecution> findAllByQuest_User_UserIdOrderByPeriodStartAsc(Long userId);

@@ -2,6 +2,7 @@ package com.ilque.domain.execution.controller;
 
 import com.ilque.domain.execution.dto.QuestExecutionResponse;
 import com.ilque.domain.execution.dto.CompleteExecutionRequest;
+import com.ilque.domain.execution.dto.QuestExecutionHistoryResponse;
 import com.ilque.domain.execution.service.ExecutionService;
 import com.ilque.domain.focus.dto.FocusSessionResponse;
 import com.ilque.domain.focus.service.FocusService;
@@ -10,7 +11,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -48,14 +48,15 @@ public class ExecutionController {
     }
 
     @GetMapping("/executions/history")
-    public ApiResponseEnvelope<List<QuestExecutionResponse>> history(
+    public ApiResponseEnvelope<QuestExecutionHistoryResponse> history(
             @RequestParam Instant from,
-            @RequestParam Instant to
+            @RequestParam Instant to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
     ) {
         return ApiResponseEnvelope.success(
-                executionService.findHistory(from, to).stream()
-                        .map(QuestExecutionResponse::from)
-                        .toList());
+                QuestExecutionHistoryResponse.from(
+                        executionService.findHistory(from, to, page, size)));
     }
 
     @PostMapping("/quests/{questId}/focus/start")

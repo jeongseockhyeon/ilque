@@ -20,6 +20,9 @@ import com.ilque.global.error.BadRequestException;
 import com.ilque.global.error.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -175,16 +178,37 @@ public class ExecutionService {
     }
 
     @Transactional(readOnly = true)
-    public List<QuestExecution> findHistory(Instant from, Instant to) {
+    public Page<QuestExecution> findHistory(Instant from, Instant to, int page, int size) {
         if (from == null || to == null) {
             throw new BadRequestException("from과 to는 필수입니다.");
         }
         if (!from.isBefore(to)) {
             throw new BadRequestException("from은 to보다 이전이어야 합니다.");
         }
+        if (page < 0) {
+            throw new BadRequestException("page는 0 이상이어야 합니다.");
+        }
+        if (size != 10 && size != 20 && size != 30 && size != 50) {
+            throw new BadRequestException("size는 10, 20, 30 또는 50이어야 합니다.");
+        }
+
+        PageRequest pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.desc("periodStart"),
+                        Sort.Order.desc("completedAt"),
+                        Sort.Order.desc("questExecutionId")));
         return questExecutionRepository
-                .findAllByPeriodStartGreaterThanEqualAndPeriodStartLessThanOrderByPeriodStartDescCompletedAtDesc(
-                        from, to);
+                .findAllByPeriodStartGreaterThanEqualAndPeriodStartLessThanAndStatusIn(
+                        from,
+                        to,
+                        List.of(
+                                ExecutionStatus.COMPLETED,
+                                ExecutionStatus.MISSED,
+                                ExecutionStatus.SKIPPED,
+                                ExecutionStatus.REST_DAY),
+                        pageable);
     }
 
     @Transactional
