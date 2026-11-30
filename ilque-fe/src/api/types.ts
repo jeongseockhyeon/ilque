@@ -63,6 +63,17 @@ export interface TodayResponse {
   executions: QuestExecutionResponse[];
 }
 
+export interface QuestExecutionHistoryResponse {
+  content: QuestExecutionResponse[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+  first: boolean;
+  last: boolean;
+  hasNext: boolean;
+}
+
 export interface DashboardResponse {
   totalExp: number;
   level: number;
