@@ -40,12 +40,12 @@ function toSeoulStartInstant(dateKey: string): string {
   return new Date(`${dateKey}T00:00:00+09:00`).toISOString();
 }
 
-function toQueryParams(from: string, to: string): HistoryQueryParams {
+function toQueryParams(from: string, to: string, page: number, size: HistoryQueryParams['size']): HistoryQueryParams {
   return {
     from: toSeoulStartInstant(from),
     to: toSeoulStartInstant(addDays(to, 1)),
-    page: 0,
-    size: 20,
+    page,
+    size,
   };
 }
 
@@ -63,8 +63,10 @@ export function HistoryPage() {
   const [startDate, setStartDate] = useState(defaultDates.from);
   const [endDate, setEndDate] = useState(defaultDates.to);
   const [appliedDates, setAppliedDates] = useState(defaultDates);
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState<HistoryQueryParams['size']>(20);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const historyQuery = useHistoryQuery(toQueryParams(appliedDates.from, appliedDates.to));
+  const historyQuery = useHistoryQuery(toQueryParams(appliedDates.from, appliedDates.to, page, pageSize));
 
   const validateDates = (): boolean => {
     if (startDate === '' || endDate === '') {
@@ -87,12 +89,14 @@ export function HistoryPage() {
     event.preventDefault();
     if (!validateDates()) return;
     setAppliedDates({ from: startDate, to: endDate });
+    setPage(0);
   };
 
   const resetFilter = () => {
     setStartDate(defaultDates.from);
     setEndDate(defaultDates.to);
     setAppliedDates(defaultDates);
+    setPage(0);
     setValidationError(null);
   };
 
@@ -130,6 +134,28 @@ export function HistoryPage() {
         isFetching={historyQuery.isFetching}
         onRetry={() => void historyQuery.refetch()}
       />
+      {historyQuery.data && historyQuery.data.totalPages > 0 && (
+        <nav className="history-pagination" aria-label="Quest 수행 이력 페이지">
+          <label className="history-pagination__size">
+            페이지당 표시
+            <select value={pageSize} onChange={(event) => {
+              setPageSize(Number(event.target.value) as HistoryQueryParams['size']);
+              setPage(0);
+            }}>
+              {[10, 20, 30, 50].map((size) => <option key={size} value={size}>{size}개</option>)}
+            </select>
+          </label>
+          <div className="history-pagination__pages">
+            <button type="button" disabled={historyQuery.data.first || historyQuery.isFetching} onClick={() => setPage((current) => Math.max(0, current - 1))} aria-label="이전 페이지">이전</button>
+            {Array.from({ length: historyQuery.data.totalPages }, (_, index) => index).map((pageNumber) => (
+              <button key={pageNumber} type="button" className={pageNumber === page ? 'history-pagination__page--active' : ''}
+                aria-current={pageNumber === page ? 'page' : undefined} disabled={historyQuery.isFetching}
+                onClick={() => setPage(pageNumber)}>{pageNumber + 1}</button>
+            ))}
+            <button type="button" disabled={historyQuery.data.last || historyQuery.isFetching} onClick={() => setPage((current) => current + 1)} aria-label="다음 페이지">다음</button>
+          </div>
+        </nav>
+      )}
     </main>
   );
 }
