@@ -26,6 +26,13 @@ public interface QuestExecutionRepository extends JpaRepository<QuestExecution, 
             Pageable pageable
     );
 
+    List<QuestExecution> findAllByQuest_User_UserIdAndPeriodStartGreaterThanEqualAndPeriodStartLessThanAndStatusInOrderByPeriodStartAsc(
+            Long userId,
+            Instant from,
+            Instant to,
+            List<ExecutionStatus> statuses
+    );
+
     List<QuestExecution> findAllByQuest_User_UserIdOrderByPeriodStartAsc(Long userId);
 
     long countByQuest_User_UserIdAndStatus(Long userId, ExecutionStatus status);
