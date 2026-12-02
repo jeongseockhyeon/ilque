@@ -84,6 +84,48 @@ export interface DashboardResponse {
   nextResetAt: string | null;
 }
 
+export interface StatisticsSummary {
+  totalCount: number;
+  completedCount: number;
+  skippedCount: number;
+  missedCount: number;
+  restDayCount: number;
+  earnedExp: number;
+  completionRate: number;
+  currentStreak: number;
+  longestStreak: number;
+}
+
+export interface DailyStatisticsResponse {
+  date: string;
+  summary: StatisticsSummary;
+  executions: QuestExecutionResponse[];
+}
+
+export interface StatisticsDayResponse {
+  date: string;
+  dayOfWeek: string;
+  completedCount: number;
+  skippedCount: number;
+  missedCount: number;
+  restDayCount: number;
+  earnedExp: number;
+}
+
+export interface WeeklyStatisticsResponse {
+  weekStartDate: string;
+  weekEndDate: string;
+  summary: StatisticsSummary;
+  days: StatisticsDayResponse[];
+}
+
+export interface MonthlyStatisticsResponse {
+  month: string;
+  summary: StatisticsSummary;
+  days: StatisticsDayResponse[];
+  mostCompletedDate: string | null;
+}
+
 export interface QuickTodoResponse {
   quickTodoId: number;
   title: string;
