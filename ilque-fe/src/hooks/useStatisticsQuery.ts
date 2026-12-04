@@ -11,11 +11,11 @@ import {
   type WeeklyStatisticsQueryParams,
 } from '../services/statisticsService';
 
-export function useDailyStatisticsQuery(params: DailyStatisticsQueryParams) {
+export function useDailyStatisticsQuery(params: DailyStatisticsQueryParams, enabled = true) {
   return useQuery({
     queryKey: dailyStatisticsQueryKey(params),
     queryFn: ({ signal }) => fetchDailyStatistics(params, signal),
-    enabled: params.date !== '',
+    enabled: enabled && params.date !== '',
     placeholderData: keepPreviousData,
   });
 }

@@ -1,5 +1,6 @@
 import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { DailyStatisticsPanel } from './DailyStatisticsPanel'
 
 import './StatisticsPage.css'
 
@@ -172,10 +173,16 @@ export function StatisticsPage() {
         </button>
       </section>
 
-      <section id={`statistics-panel-${activeTab}`} className="statistics-page__placeholder" role="tabpanel" aria-label={`${periodLabel} 통계`}>
-        <BarChart3 aria-hidden="true" size={32} strokeWidth={1.5} />
-        <h2>{periodLabel} 통계</h2>
-        <p>통계 데이터를 표시할 준비를 하고 있습니다.</p>
+      <section id={`statistics-panel-${activeTab}`} className={activeTab === 'daily' ? 'statistics-page__panel' : 'statistics-page__placeholder'} role="tabpanel" aria-label={`${periodLabel} 통계`}>
+        {activeTab === 'daily' ? (
+          <DailyStatisticsPanel date={dailyDate} />
+        ) : (
+          <>
+            <BarChart3 aria-hidden="true" size={32} strokeWidth={1.5} />
+            <h2>{periodLabel} 통계</h2>
+            <p>주간·월간 통계는 다음 단계에서 표시합니다.</p>
+          </>
+        )}
       </section>
     </main>
   )
