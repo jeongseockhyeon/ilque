@@ -1,6 +1,7 @@
 import { BarChart3, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { DailyStatisticsPanel } from './DailyStatisticsPanel'
+import { WeeklyStatisticsPanel } from './WeeklyStatisticsPanel'
 
 import './StatisticsPage.css'
 
@@ -173,9 +174,11 @@ export function StatisticsPage() {
         </button>
       </section>
 
-      <section id={`statistics-panel-${activeTab}`} className={activeTab === 'daily' ? 'statistics-page__panel' : 'statistics-page__placeholder'} role="tabpanel" aria-label={`${periodLabel} 통계`}>
+      <section id={`statistics-panel-${activeTab}`} className={activeTab === 'daily' || activeTab === 'weekly' ? 'statistics-page__panel' : 'statistics-page__placeholder'} role="tabpanel" aria-label={`${periodLabel} 통계`}>
         {activeTab === 'daily' ? (
           <DailyStatisticsPanel date={dailyDate} />
+        ) : activeTab === 'weekly' ? (
+          <WeeklyStatisticsPanel startDate={weeklyStartDate} />
         ) : (
           <>
             <BarChart3 aria-hidden="true" size={32} strokeWidth={1.5} />
