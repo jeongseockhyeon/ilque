@@ -1,0 +1,178 @@
+.monthly-statistics-panel {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.monthly-statistics-panel__heading,
+.monthly-statistics-chart {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.monthly-statistics-panel__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.monthly-statistics-panel__heading h2 { margin-top: var(--space-2); }
+.monthly-statistics-panel__heading p { margin-top: var(--space-2); color: var(--color-text-muted); }
+.monthly-statistics-panel__heading-icon { flex: 0 0 auto; color: var(--color-success); }
+
+.monthly-statistics-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.monthly-statistics-summary__card {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.monthly-statistics-summary__card span { color: var(--color-text-muted); font-size: 12px; font-weight: 700; }
+.monthly-statistics-summary__card strong { overflow: hidden; color: var(--color-text-strong); font-size: 22px; text-overflow: ellipsis; white-space: nowrap; }
+.monthly-statistics-summary__card--success strong { color: var(--color-success); }
+.monthly-statistics-summary__card--warning strong { color: var(--color-warning); }
+.monthly-statistics-summary__card--danger strong { color: var(--color-danger); }
+.monthly-statistics-summary__card--accent strong { color: var(--color-accent-strong); }
+.monthly-statistics-summary__card--muted strong { color: var(--color-text-muted); }
+
+.monthly-statistics-achievement {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-border);
+  border-radius: var(--radius-lg);
+}
+
+.monthly-statistics-achievement__icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--color-warning);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+}
+
+.monthly-statistics-achievement h3 { margin-top: var(--space-1); }
+.monthly-statistics-achievement p { margin-top: var(--space-1); color: var(--color-text-muted); }
+
+.monthly-statistics-chart__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.monthly-statistics-chart__heading h3 { margin-top: var(--space-2); }
+.monthly-statistics-chart__legend { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); color: var(--color-text-muted); font-size: 12px; }
+.monthly-statistics-chart__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.monthly-statistics-chart__swatch { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.monthly-statistics-chart__swatch--completed { background: var(--color-success); }
+.monthly-statistics-chart__swatch--skipped { background: var(--color-warning); }
+.monthly-statistics-chart__swatch--missed { background: var(--color-danger); }
+.monthly-statistics-chart__swatch--rest { background: var(--color-text-muted); }
+.monthly-statistics-chart__total { color: var(--color-accent-strong); font-size: 13px; font-weight: 700; }
+
+.monthly-statistics-chart__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.monthly-statistics-chart__scroll--dragging {
+  cursor: grabbing;
+  scroll-behavior: auto;
+}
+
+.monthly-statistics-status-chart,
+.monthly-statistics-exp-chart {
+  display: grid;
+  gap: 8px;
+  min-height: 190px;
+  min-width: 900px;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.monthly-statistics-status-chart__day,
+.monthly-statistics-exp-chart__day {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+  min-width: 0;
+  text-align: center;
+}
+
+.monthly-statistics-status-chart__bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
+  gap: 2px;
+  min-height: 130px;
+  padding: 0 2px;
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.monthly-statistics-status-chart__bar-track,
+.monthly-statistics-exp-chart__track {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  min-height: 1px;
+  background: var(--color-surface-raised);
+  border-radius: 3px 3px 0 0;
+}
+
+.monthly-statistics-status-chart__bar,
+.monthly-statistics-exp-chart__bar {
+  width: 100%;
+  border-radius: 3px 3px 0 0;
+  transition: height var(--transition-fast);
+}
+
+.monthly-statistics-status-chart__bar--completed { background: var(--color-success); }
+.monthly-statistics-status-chart__bar--skipped { background: var(--color-warning); }
+.monthly-statistics-status-chart__bar--missed { background: var(--color-danger); }
+.monthly-statistics-status-chart__bar--rest { background: var(--color-text-muted); }
+.monthly-statistics-status-chart__day strong,
+.monthly-statistics-exp-chart__day strong { color: var(--color-text-strong); font-size: 12px; }
+
+.monthly-statistics-exp-chart__track { min-height: 130px; padding: 0 25%; border-bottom: 1px solid var(--color-border-strong); }
+.monthly-statistics-exp-chart__bar { background: linear-gradient(180deg, var(--color-accent-strong), var(--color-accent)); }
+.monthly-statistics-exp-chart__day small { color: var(--color-text-muted); font-size: 10px; }
+
+.monthly-statistics-panel__state { width: 100%; box-sizing: border-box; }
+.monthly-statistics-panel__inline-state { justify-self: end; }
+
+@media (max-width: 760px) {
+  .monthly-statistics-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .monthly-statistics-panel__heading,
+  .monthly-statistics-chart { padding: var(--space-5); }
+  .monthly-statistics-chart__heading { align-items: flex-start; flex-direction: column; }
+  .monthly-statistics-chart__legend { justify-content: flex-start; }
+  .monthly-statistics-achievement { align-items: flex-start; padding: var(--space-4); }
+}
