@@ -40,8 +40,8 @@ export const navigationItems: NavigationItem[] = [
   },
   {
     key: 'weekly',
-    label: 'Weekly',
-    description: '주간 활동과 통계',
+    label: 'Statistics',
+    description: '일·주·월 활동과 통계',
     icon: Sparkles,
   },
   {
