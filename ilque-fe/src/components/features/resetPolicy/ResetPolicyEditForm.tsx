@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiHttpError } from '../../../api/client';
 import type { ResetPolicyResponse, WeekStartDay } from '../../../api/types';
 import { useQuestReferencesQuery } from '../../../hooks/useQuestReferencesQuery';
@@ -10,6 +10,7 @@ interface ResetPolicyEditFormProps {
   policy: ResetPolicyResponse;
   onCancel: () => void;
   onSuccess: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 type FormErrors = Partial<Record<'name' | 'resetTime' | 'timezone' | 'weekStartDay' | 'interval', string>>;
@@ -46,7 +47,7 @@ function timeValue(value: string): string {
   return value.slice(0, 5);
 }
 
-export function ResetPolicyEditForm({ policy, onCancel, onSuccess }: ResetPolicyEditFormProps) {
+export function ResetPolicyEditForm({ policy, onCancel, onSuccess, onDirtyChange }: ResetPolicyEditFormProps) {
   const { update } = useResetPolicyMutation();
   const referencesQuery = useQuestReferencesQuery();
   const [name, setName] = useState(policy.name);
@@ -57,6 +58,17 @@ export function ResetPolicyEditForm({ policy, onCancel, onSuccess }: ResetPolicy
   const [active, setActive] = useState(policy.active);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const isDirty = name !== policy.name
+    || timeValue(policy.resetTime) !== resetTime
+    || timezone !== policy.timezone
+    || (policy.weekStartDay ?? '') !== weekStartDay
+    || (policy.interval?.toString() ?? '1') !== interval
+    || active !== policy.active;
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => onDirtyChange?.(false);
+  }, [isDirty, onDirtyChange]);
 
   const references = (referencesQuery.data ?? []).filter((quest) => quest.resetPolicyId === policy.resetPolicyId);
   const hasReferences = references.length > 0;

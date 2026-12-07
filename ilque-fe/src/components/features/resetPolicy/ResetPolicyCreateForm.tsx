@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiHttpError } from '../../../api/client';
 import type { ResetType, WeekStartDay } from '../../../api/types';
 import { useResetPolicyMutation } from '../../../hooks/useResetPolicyMutation';
@@ -9,6 +9,7 @@ import './ResetPolicyCreateForm.css';
 interface ResetPolicyCreateFormProps {
   onCancel: () => void;
   onSuccess: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 type FormErrors = Partial<Record<'name' | 'resetType' | 'resetTime' | 'timezone' | 'weekStartDay' | 'interval' | 'intervalUnit', string>>;
@@ -68,7 +69,7 @@ function validateForm(values: {
   return errors;
 }
 
-export function ResetPolicyCreateForm({ onCancel, onSuccess }: ResetPolicyCreateFormProps) {
+export function ResetPolicyCreateForm({ onCancel, onSuccess, onDirtyChange }: ResetPolicyCreateFormProps) {
   const { create } = useResetPolicyMutation();
   const [name, setName] = useState('');
   const [resetType, setResetType] = useState<ResetType>('DAILY');
@@ -80,6 +81,13 @@ export function ResetPolicyCreateForm({ onCancel, onSuccess }: ResetPolicyCreate
   const [active, setActive] = useState(true);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const isDirty = name !== '' || resetType !== 'DAILY' || resetTime !== '00:00' || timezone !== 'Asia/Seoul'
+    || weekStartDay !== 'MONDAY' || interval !== '1' || intervalUnit !== 'DAY' || !active;
+
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+    return () => onDirtyChange?.(false);
+  }, [isDirty, onDirtyChange]);
 
   const changeResetType = (nextType: ResetType) => {
     setResetType(nextType);

@@ -13,15 +13,23 @@ export function ResetPolicyPage() {
   const [view, setView] = useState<ResetPolicyView>('list');
   const [selectedPolicy, setSelectedPolicy] = useState<ResetPolicyResponse | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isFormDirty, setIsFormDirty] = useState(false);
 
   const showList = () => {
     setView('list');
     setShowSuccess(false);
+    setIsFormDirty(false);
+  };
+
+  const handleBack = () => {
+    if (isFormDirty && !window.confirm('작성 중인 변경 사항이 있습니다. 화면을 나가시겠습니까?')) return;
+    showList();
   };
 
   const handleCreateSuccess = () => {
     setView('list');
     setShowSuccess(true);
+    setIsFormDirty(false);
   };
 
   const handleEdit = (policy: ResetPolicyResponse) => {
@@ -34,25 +42,26 @@ export function ResetPolicyPage() {
     setView('list');
     setSelectedPolicy(null);
     setShowSuccess(true);
+    setIsFormDirty(false);
   };
 
   return (
     <div className="reset-policy-page">
       {view === 'create' ? (
         <>
-          <button className="reset-policy-page__back" type="button" onClick={showList}>
+          <button className="reset-policy-page__back" type="button" onClick={handleBack}>
             <ArrowLeft aria-hidden="true" size={16} />
             ResetPolicy 목록으로 돌아가기
           </button>
-          <ResetPolicyCreateForm onCancel={showList} onSuccess={handleCreateSuccess} />
+          <ResetPolicyCreateForm onCancel={handleBack} onSuccess={handleCreateSuccess} onDirtyChange={setIsFormDirty} />
         </>
       ) : view === 'edit' && selectedPolicy !== null ? (
         <>
-          <button className="reset-policy-page__back" type="button" onClick={showList}>
+          <button className="reset-policy-page__back" type="button" onClick={handleBack}>
             <ArrowLeft aria-hidden="true" size={16} />
             ResetPolicy 목록으로 돌아가기
           </button>
-          <ResetPolicyEditForm policy={selectedPolicy} onCancel={showList} onSuccess={handleEditSuccess} />
+          <ResetPolicyEditForm policy={selectedPolicy} onCancel={handleBack} onSuccess={handleEditSuccess} onDirtyChange={setIsFormDirty} />
         </>
       ) : (
         <>
