@@ -23,6 +23,8 @@
 .reset-policy-edit__form input:not([type='checkbox']), .reset-policy-edit__form select { min-width: 0; padding: 10px 12px; color: var(--color-text-strong); background: var(--color-surface-soft); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
 .reset-policy-edit__form input:disabled, .reset-policy-edit__form select:disabled { cursor: not-allowed; opacity: .6; }
 .reset-policy-edit__form input[aria-invalid='true'], .reset-policy-edit__form select[aria-invalid='true'] { border-color: var(--color-danger); }
+.reset-policy-edit__form .timezone-combobox > input[aria-invalid='true'] { border-color: var(--color-danger); }
+.reset-policy-edit__form select option { color: var(--color-text-strong); background: var(--color-surface); }
 .reset-policy-edit__field-error { color: var(--color-danger); font-size: 12px; font-weight: 400; }
 .reset-policy-edit__checkbox { display: flex !important; grid-column: 1 / -1; align-items: center; gap: var(--space-2) !important; }
 .reset-policy-edit__checkbox input { accent-color: var(--color-accent); }

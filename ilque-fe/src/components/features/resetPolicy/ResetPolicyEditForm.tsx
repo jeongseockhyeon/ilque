@@ -3,6 +3,7 @@ import { ApiHttpError } from '../../../api/client';
 import type { ResetPolicyResponse, WeekStartDay } from '../../../api/types';
 import { useQuestReferencesQuery } from '../../../hooks/useQuestReferencesQuery';
 import { useResetPolicyMutation } from '../../../hooks/useResetPolicyMutation';
+import { TimezoneCombobox } from './TimezoneCombobox';
 
 import './ResetPolicyEditForm.css';
 
@@ -21,8 +22,6 @@ const weekStartDays: { value: WeekStartDay; label: string }[] = [
   { value: 'FRIDAY', label: '금요일' }, { value: 'SATURDAY', label: '토요일' },
   { value: 'SUNDAY', label: '일요일' },
 ];
-
-const timezones = ['Asia/Seoul', 'UTC', 'Asia/Tokyo', 'Asia/Shanghai', 'Asia/Singapore', 'America/Los_Angeles', 'America/New_York', 'Europe/London', 'Europe/Paris'];
 
 function validateTime(value: string): boolean {
   return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -135,8 +134,7 @@ export function ResetPolicyEditForm({ policy, onCancel, onSuccess, onDirtyChange
         </label>
         <label>
           시간대
-          <input list="reset-policy-edit-timezones" value={timezone} disabled={rulesDisabled} onChange={(event) => setTimezone(event.target.value)} aria-invalid={errors.timezone !== undefined} />
-          <datalist id="reset-policy-edit-timezones">{timezones.map((zone) => <option key={zone} value={zone} />)}</datalist>
+          <TimezoneCombobox value={timezone} onChange={setTimezone} disabled={rulesDisabled} invalid={errors.timezone !== undefined} id="reset-policy-edit-timezone" />
           {errors.timezone && <span className="reset-policy-edit__field-error">{errors.timezone}</span>}
         </label>
         {policy.resetType === 'CUSTOM' && (

@@ -45,6 +45,13 @@
 .reset-policy-create__form input[aria-invalid='true'],
 .reset-policy-create__form select[aria-invalid='true'] { border-color: var(--color-danger); }
 
+.reset-policy-create__form .timezone-combobox > input[aria-invalid='true'] { border-color: var(--color-danger); }
+
+.reset-policy-create__form select option {
+  color: var(--color-text-strong);
+  background: var(--color-surface);
+}
+
 .reset-policy-create__field-error { color: var(--color-danger); font-size: 12px; font-weight: 400; }
 .reset-policy-create__hint,
 .reset-policy-create__error { grid-column: 1 / -1; font-size: 13px; }
