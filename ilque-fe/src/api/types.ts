@@ -182,3 +182,9 @@ export interface ResetPolicyResponse {
   interval: number | null;
   intervalUnit: IntervalUnit | null;
 }
+
+export interface QuestReferenceResponse {
+  questId: number;
+  resetPolicyId: number | null;
+  active: boolean;
+}
