@@ -28,7 +28,7 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
     return <StatisticsPage />
   }
 
-  if (activePage.key === 'settings') {
+  if (activePage.key === 'resetPolicy') {
     return <ResetPolicyPage />
   }
 
