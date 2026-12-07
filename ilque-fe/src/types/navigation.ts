@@ -3,6 +3,7 @@ import {
   CalendarDays,
   Gamepad2,
   History,
+  RotateCcw,
   Settings,
   Sparkles,
   Target,
@@ -14,6 +15,7 @@ export type NavigationKey =
   | 'calendar'
   | 'weekly'
   | 'game'
+  | 'resetPolicy'
   | 'achievement'
   | 'history'
   | 'settings'
@@ -49,6 +51,12 @@ export const navigationItems: NavigationItem[] = [
     label: 'Game',
     description: '게임 Quest 관리',
     icon: Gamepad2,
+  },
+  {
+    key: 'resetPolicy',
+    label: 'Reset Policy',
+    description: 'Quest 주기 및 초기화 정책 관리',
+    icon: RotateCcw,
   },
   {
     key: 'achievement',

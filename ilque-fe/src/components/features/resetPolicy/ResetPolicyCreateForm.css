@@ -1,0 +1,99 @@
+.reset-policy-create {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.reset-policy-create__heading,
+.reset-policy-create__form {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.reset-policy-create__heading h2 { margin-top: var(--space-2); }
+.reset-policy-create__heading p { margin-top: var(--space-2); color: var(--color-text-muted); }
+
+.reset-policy-create__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.reset-policy-create__form label {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reset-policy-create__form input:not([type='checkbox']),
+.reset-policy-create__form select {
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--color-text-strong);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.reset-policy-create__form input[aria-invalid='true'],
+.reset-policy-create__form select[aria-invalid='true'] { border-color: var(--color-danger); }
+
+.reset-policy-create__form .timezone-combobox > input[aria-invalid='true'] { border-color: var(--color-danger); }
+
+.reset-policy-create__form select option {
+  color: var(--color-text-strong);
+  background: var(--color-surface);
+}
+
+.reset-policy-create__field-error { color: var(--color-danger); font-size: 12px; font-weight: 400; }
+.reset-policy-create__hint,
+.reset-policy-create__error { grid-column: 1 / -1; font-size: 13px; }
+.reset-policy-create__hint { color: var(--color-text-muted); }
+.reset-policy-create__error { color: var(--color-danger); }
+
+.reset-policy-create__checkbox {
+  display: flex !important;
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-content: start;
+  gap: var(--space-2) !important;
+}
+
+.reset-policy-create__checkbox input { accent-color: var(--color-accent); }
+
+.reset-policy-create__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.reset-policy-create__actions button {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+
+.reset-policy-create__actions button[type='submit'] { color: var(--color-text-strong); background: var(--color-accent); }
+.reset-policy-create__cancel { color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-strong); }
+.reset-policy-create__actions button:disabled { cursor: wait; opacity: .6; }
+
+@media (max-width: 600px) {
+  .reset-policy-create__heading,
+  .reset-policy-create__form { padding: var(--space-5); }
+  .reset-policy-create__form { grid-template-columns: 1fr; }
+  .reset-policy-create__hint,
+  .reset-policy-create__error,
+  .reset-policy-create__checkbox,
+  .reset-policy-create__actions { grid-column: auto; }
+}

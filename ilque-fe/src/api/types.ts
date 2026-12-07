@@ -157,3 +157,34 @@ export interface CategoryResponse {
   description: string | null;
   active: boolean;
 }
+
+export type ResetType = 'DAILY' | 'WEEKLY' | 'CUSTOM';
+
+export type IntervalUnit = 'DAY' | 'WEEK';
+
+export type WeekStartDay =
+  | 'MONDAY'
+  | 'TUESDAY'
+  | 'WEDNESDAY'
+  | 'THURSDAY'
+  | 'FRIDAY'
+  | 'SATURDAY'
+  | 'SUNDAY';
+
+export interface ResetPolicyResponse {
+  resetPolicyId: number;
+  name: string;
+  resetType: ResetType;
+  resetTime: string;
+  timezone: string;
+  weekStartDay: WeekStartDay | null;
+  active: boolean;
+  interval: number | null;
+  intervalUnit: IntervalUnit | null;
+}
+
+export interface QuestReferenceResponse {
+  questId: number;
+  resetPolicyId: number | null;
+  active: boolean;
+}

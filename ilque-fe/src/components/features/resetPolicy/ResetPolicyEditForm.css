@@ -1,0 +1,42 @@
+.reset-policy-edit {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.reset-policy-edit__heading,
+.reset-policy-edit__form {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.reset-policy-edit__heading h2 { margin-top: var(--space-2); }
+.reset-policy-edit__heading p { margin-top: var(--space-2); color: var(--color-text-muted); }
+.reset-policy-edit__notice { padding: var(--space-3) var(--space-4); color: var(--color-warning); background: rgba(242, 200, 107, .1); border: 1px solid rgba(242, 200, 107, .35); border-radius: var(--radius-sm); font-size: 13px; }
+.reset-policy-edit__notice--error { color: var(--color-danger); background: rgba(241, 127, 147, .1); border-color: rgba(241, 127, 147, .35); }
+.reset-policy-edit__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+.reset-policy-edit__form label { display: grid; align-content: start; gap: var(--space-2); color: var(--color-text-muted); font-size: 13px; font-weight: 700; }
+.reset-policy-edit__form input:not([type='checkbox']), .reset-policy-edit__form select { min-width: 0; padding: 10px 12px; color: var(--color-text-strong); background: var(--color-surface-soft); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.reset-policy-edit__form input:disabled, .reset-policy-edit__form select:disabled { cursor: not-allowed; opacity: .6; }
+.reset-policy-edit__form input[aria-invalid='true'], .reset-policy-edit__form select[aria-invalid='true'] { border-color: var(--color-danger); }
+.reset-policy-edit__form .timezone-combobox > input[aria-invalid='true'] { border-color: var(--color-danger); }
+.reset-policy-edit__form select option { color: var(--color-text-strong); background: var(--color-surface); }
+.reset-policy-edit__field-error { color: var(--color-danger); font-size: 12px; font-weight: 400; }
+.reset-policy-edit__checkbox { display: flex !important; grid-column: 1 / -1; align-items: center; gap: var(--space-2) !important; }
+.reset-policy-edit__checkbox input { accent-color: var(--color-accent); }
+.reset-policy-edit__error { grid-column: 1 / -1; color: var(--color-danger); font-size: 13px; }
+.reset-policy-edit__actions { display: flex; grid-column: 1 / -1; justify-content: flex-end; gap: var(--space-3); padding-top: var(--space-2); }
+.reset-policy-edit__actions button { padding: 10px 16px; font-size: 13px; font-weight: 700; border-radius: var(--radius-sm); }
+.reset-policy-edit__actions button[type='submit'] { color: var(--color-text-strong); background: var(--color-accent); }
+.reset-policy-edit__cancel { color: var(--color-text-muted); background: transparent; border: 1px solid var(--color-border-strong); }
+.reset-policy-edit__actions button:disabled { cursor: wait; opacity: .6; }
+
+@media (max-width: 600px) {
+  .reset-policy-edit__heading, .reset-policy-edit__form { padding: var(--space-5); }
+  .reset-policy-edit__form { grid-template-columns: 1fr; }
+  .reset-policy-edit__checkbox, .reset-policy-edit__error, .reset-policy-edit__actions { grid-column: auto; }
+}

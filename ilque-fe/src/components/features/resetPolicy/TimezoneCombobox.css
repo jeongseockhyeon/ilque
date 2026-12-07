@@ -1,0 +1,42 @@
+.timezone-combobox {
+  position: relative;
+  width: 100%;
+}
+
+.timezone-combobox > input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.timezone-combobox__options {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 220px;
+  padding: 4px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-panel);
+}
+
+.timezone-combobox__options button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--color-text-strong);
+  text-align: left;
+  background: transparent;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+.timezone-combobox__options button:hover,
+.timezone-combobox__options button:focus-visible {
+  background: var(--color-surface-hover);
+}
