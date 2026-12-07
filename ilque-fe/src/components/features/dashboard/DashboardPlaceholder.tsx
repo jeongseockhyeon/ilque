@@ -5,6 +5,7 @@ import { UpcomingEventsList } from './UpcomingEventsList'
 import { CalendarEventsPage } from '../calendar/CalendarEventsPage'
 import { HistoryPage } from '../history/HistoryPage'
 import { StatisticsPage } from '../statistics/StatisticsPage'
+import { ResetPolicyPage } from '../resetPolicy/ResetPolicyPage'
 
 import './DashboardPlaceholder.css'
 
@@ -25,6 +26,10 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
 
   if (activePage.key === 'weekly') {
     return <StatisticsPage />
+  }
+
+  if (activePage.key === 'settings') {
+    return <ResetPolicyPage />
   }
 
   if (activePage.key !== 'today') {
