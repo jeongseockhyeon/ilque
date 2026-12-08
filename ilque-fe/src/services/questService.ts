@@ -1,6 +1,7 @@
-import { get } from '../api/client';
-import type { QuestReferenceResponse } from '../api/types';
+import { get, post } from '../api/client';
+import type { QuestReferenceResponse, QuestRequest, QuestResponse } from '../api/types';
 
+export const questsQueryKey = ['quests'] as const;
 export const questReferencesQueryKey = ['quest-references'] as const;
 
 function fetchActiveQuests(signal?: AbortSignal): Promise<QuestReferenceResponse[]> {
@@ -17,4 +18,8 @@ export async function fetchQuestReferences(signal?: AbortSignal): Promise<QuestR
     fetchInactiveQuests(signal),
   ]);
   return [...activeQuests, ...inactiveQuests];
+}
+
+export function createQuest(request: QuestRequest): Promise<QuestResponse> {
+  return post<QuestResponse>('/quests', request);
 }
