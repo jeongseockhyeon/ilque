@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { Difficulty, QuestType } from '../../../api/types';
+import { useQuestCreationData } from '../../../hooks/useQuestCreationData';
 
 import './QuestCreateForm.css';
 
@@ -8,6 +9,8 @@ export interface QuestBasicFormValues {
   description: string | null;
   questType: QuestType;
   difficulty: Difficulty;
+  categoryId: number;
+  resetPolicyId: number;
 }
 
 interface QuestCreateFormProps {
@@ -37,23 +40,39 @@ function validateBasicForm(title: string, description: string): string | null {
 }
 
 export function QuestCreateForm({ onCancel, onSubmit }: QuestCreateFormProps) {
+  const { categoriesQuery, resetPoliciesQuery, activeCategories, activeResetPolicies } = useQuestCreationData();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [questType, setQuestType] = useState<QuestType>('CHECK');
   const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
+  const [categoryId, setCategoryId] = useState('');
+  const [resetPolicyId, setResetPolicyId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const error = validateBasicForm(title, description);
-    setFormError(error);
-    if (error !== null) return;
+    if (error !== null) {
+      setFormError(error);
+      return;
+    }
+    if (categoryId === '') {
+      setFormError('Category를 선택해 주세요.');
+      return;
+    }
+    if (resetPolicyId === '') {
+      setFormError('반복 Quest에 사용할 ResetPolicy를 선택해 주세요.');
+      return;
+    }
+    setFormError(null);
 
     onSubmit({
       title,
       description: description || null,
       questType,
       difficulty,
+      categoryId: Number(categoryId),
+      resetPolicyId: Number(resetPolicyId),
     });
   };
 
@@ -82,6 +101,38 @@ export function QuestCreateForm({ onCancel, onSubmit }: QuestCreateFormProps) {
           placeholder="Quest 수행 방법이나 메모를 입력해 주세요."
         />
         <span className="quest-create-form__counter">{description.length} / 1,000</span>
+      </div>
+
+      <div className="quest-create-form__field">
+        <label htmlFor="quest-category">Category</label>
+        <select
+          id="quest-category"
+          value={categoryId}
+          disabled={categoriesQuery.isLoading || categoriesQuery.isError || activeCategories.length === 0}
+          onChange={(event) => setCategoryId(event.target.value)}
+          aria-busy={categoriesQuery.isLoading}
+        >
+          <option value="">{categoriesQuery.isLoading ? '불러오는 중…' : 'Category를 선택해 주세요'}</option>
+          {activeCategories.map((category) => <option key={category.categoryId} value={category.categoryId}>{category.name}</option>)}
+        </select>
+        {categoriesQuery.isError && <span className="quest-create-form__field-error">Category를 불러오지 못했습니다. <button type="button" onClick={() => void categoriesQuery.refetch()}>다시 시도</button></span>}
+        {!categoriesQuery.isLoading && !categoriesQuery.isError && activeCategories.length === 0 && <span className="quest-create-form__field-hint">활성 Category가 없어 Quest를 생성할 수 없습니다.</span>}
+      </div>
+
+      <div className="quest-create-form__field">
+        <label htmlFor="quest-reset-policy">ResetPolicy</label>
+        <select
+          id="quest-reset-policy"
+          value={resetPolicyId}
+          disabled={resetPoliciesQuery.isLoading || resetPoliciesQuery.isError || activeResetPolicies.length === 0}
+          onChange={(event) => setResetPolicyId(event.target.value)}
+          aria-busy={resetPoliciesQuery.isLoading}
+        >
+          <option value="">{resetPoliciesQuery.isLoading ? '불러오는 중…' : 'ResetPolicy를 선택해 주세요'}</option>
+          {activeResetPolicies.map((policy) => <option key={policy.resetPolicyId} value={policy.resetPolicyId}>{policy.name} · {policy.resetType} · {policy.resetTime.slice(0, 5)} · {policy.timezone}</option>)}
+        </select>
+        {resetPoliciesQuery.isError && <span className="quest-create-form__field-error">ResetPolicy를 불러오지 못했습니다. <button type="button" onClick={() => void resetPoliciesQuery.refetch()}>다시 시도</button></span>}
+        {!resetPoliciesQuery.isLoading && !resetPoliciesQuery.isError && activeResetPolicies.length === 0 && <span className="quest-create-form__field-hint">활성 ResetPolicy가 없어 반복 Quest를 생성할 수 없습니다.</span>}
       </div>
 
       <fieldset className="quest-create-form__fieldset">
