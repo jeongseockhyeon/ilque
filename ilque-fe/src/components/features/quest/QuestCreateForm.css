@@ -55,6 +55,29 @@
 .quest-create-form__field-error button { padding: 0; color: inherit; background: transparent; text-decoration: underline; }
 .quest-create-form__field-hint { color: var(--color-text-muted); font-size: 12px; font-weight: 400; }
 
+.quest-create-form__day-options {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.quest-create-form__day-option {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.quest-create-form__day-option input { accent-color: var(--color-accent); }
+.quest-create-form__day-option--selected { color: var(--color-text-strong); background: var(--color-accent-soft); border-color: var(--color-accent-border); }
+
 .quest-create-form__fieldset {
   padding: 0;
   border: 0;
@@ -119,4 +142,5 @@
 @media (max-width: 480px) {
   .quest-create-form__options--two,
   .quest-create-form__options--four { grid-template-columns: 1fr; }
+  .quest-create-form__day-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
