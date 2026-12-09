@@ -34,7 +34,7 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
   }
 
   if (activePage.key === 'game') {
-    return <QuestCreatePage context="game" />
+    return <QuestCreatePage />
   }
 
   if (activePage.key !== 'today') {

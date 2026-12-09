@@ -6,7 +6,11 @@ import { toQuestFormErrors, toQuestRequest } from './questCreateRequest';
 
 import './QuestCreateModal.css';
 
-export function QuestCreateModal() {
+interface QuestCreateModalProps {
+  context: 'today' | 'game';
+}
+
+export function QuestCreateModal({ context }: QuestCreateModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -27,6 +31,8 @@ export function QuestCreateModal() {
     setShowSuccess(true);
   };
 
+  const isToday = context === 'today';
+
   return (
     <>
       {showSuccess && <span className="quest-create-modal__success" role="status"><CheckCircle2 aria-hidden="true" size={15} /> 생성됨</span>}
@@ -36,9 +42,9 @@ export function QuestCreateModal() {
       </button>
       {isOpen && (
         <div className="quest-create-modal__backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-          <section className="quest-create-modal" role="dialog" aria-modal="true" aria-labelledby="today-quest-create-modal-title">
+          <section className="quest-create-modal" role="dialog" aria-modal="true" aria-labelledby={`${context}-quest-create-modal-title`}>
             <header className="quest-create-modal__header">
-              <div><span className="page-placeholder__eyebrow">TODAY QUEST</span><h2 id="today-quest-create-modal-title">오늘의 Quest 추가</h2><p>새로운 Quest를 등록하고 오늘의 흐름에 추가하세요.</p></div>
+              <div><span className="page-placeholder__eyebrow">{isToday ? 'TODAY QUEST' : 'GAME QUEST'}</span><h2 id={`${context}-quest-create-modal-title`}>{isToday ? '오늘의 Quest 추가' : 'Game Quest 추가'}</h2><p>{isToday ? '새로운 Quest를 등록하고 오늘의 흐름에 추가하세요.' : 'Game Quest를 등록하고 Category와 ResetPolicy를 연결하세요.'}</p></div>
               <button type="button" aria-label="Quest 생성 닫기" onClick={close} disabled={mutation.create.isPending}><X aria-hidden="true" size={19} /></button>
             </header>
             <QuestCreateForm onCancel={close} onSubmit={submit} isSubmitting={mutation.create.isPending} submitError={mutation.create.error?.message ?? null} submitFieldErrors={toQuestFormErrors(mutation.create.error)} onDirtyChange={setIsDirty} />

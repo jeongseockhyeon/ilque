@@ -307,7 +307,7 @@ export function TodayQuestList() {
           <p>오늘 수행할 QuestExecution을 확인하세요.</p>
         </div>
         <div className="today-quest-list__header-actions">
-          <QuestCreateModal />
+          <QuestCreateModal context="today" />
           <span className="dashboard-placeholder__badge">{executions.length}개</span>
         </div>
       </div>
