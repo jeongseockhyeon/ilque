@@ -25,6 +25,13 @@
   color: var(--color-text-muted);
 }
 
+.today-quest-list__header-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: var(--space-2);
+}
+
 .today-quest-list__items {
   display: grid;
   gap: var(--space-3);
@@ -241,6 +248,7 @@
 }
 
 @media (max-width: 600px) {
+  .today-quest-list__header-actions { align-self: stretch; justify-content: space-between; }
   .today-quest-list__header {
     padding: var(--space-5);
   }

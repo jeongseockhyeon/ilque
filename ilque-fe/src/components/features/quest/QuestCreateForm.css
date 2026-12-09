@@ -52,6 +52,9 @@
 .quest-create-form__field select option { color: var(--color-text-strong); background: var(--color-surface); }
 .quest-create-form__field select:disabled { cursor: not-allowed; opacity: .6; }
 .quest-create-form__field-error { color: var(--color-danger); font-size: 12px; font-weight: 400; }
+.quest-create-form__field input[aria-invalid='true'],
+.quest-create-form__field textarea[aria-invalid='true'],
+.quest-create-form__field select[aria-invalid='true'] { border-color: var(--color-danger); }
 .quest-create-form__field-error button { padding: 0; color: inherit; background: transparent; text-decoration: underline; }
 .quest-create-form__field-hint { color: var(--color-text-muted); font-size: 12px; font-weight: 400; }
 

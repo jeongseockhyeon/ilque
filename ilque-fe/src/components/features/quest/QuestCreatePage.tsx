@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { CheckCircle2, Plus, X } from 'lucide-react';
-import type { QuestRequest } from '../../../api/types';
 import { useQuestMutation } from '../../../hooks/useQuestMutation';
 import { QuestCreateForm, type QuestBasicFormValues } from './QuestCreateForm';
+import { toQuestFormErrors, toQuestRequest } from './questCreateRequest';
 
 import './QuestCreatePage.css';
 
@@ -10,36 +10,24 @@ interface QuestCreatePageProps {
   context: 'today' | 'game';
 }
 
-function toQuestRequest(values: QuestBasicFormValues): QuestRequest {
-  const request: QuestRequest = {
-    title: values.title,
-    description: values.description,
-    questType: values.questType,
-    recurrenceType: values.recurrenceType,
-    difficulty: values.difficulty,
-    categoryId: values.categoryId,
-  };
-  if (values.resetPolicyId !== null) request.resetPolicyId = values.resetPolicyId;
-  if (values.customDays.length > 0) request.customDays = values.customDays;
-  if (values.targetCount !== null) request.targetCount = values.targetCount;
-  if (values.targetTimeMinutes !== null) request.targetTimeMinutes = values.targetTimeMinutes;
-  return request;
-}
-
 export function QuestCreatePage({ context }: QuestCreatePageProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [isFormDirty, setIsFormDirty] = useState(false);
   const mutation = useQuestMutation();
 
   const close = () => {
     if (mutation.create.isPending) return;
+    if (isFormDirty && !window.confirm('작성 중인 Quest가 있습니다. 화면을 닫으시겠습니까?')) return;
     setIsOpen(false);
+    setIsFormDirty(false);
     mutation.create.reset();
   };
 
   const submit = async (values: QuestBasicFormValues) => {
     await mutation.create.mutateAsync(toQuestRequest(values));
     setIsOpen(false);
+    setIsFormDirty(false);
     setShowSuccess(true);
   };
 
@@ -66,7 +54,7 @@ export function QuestCreatePage({ context }: QuestCreatePageProps) {
             <h3>새 Quest</h3>
             <button type="button" aria-label="Quest 생성 닫기" onClick={close} disabled={mutation.create.isPending}><X aria-hidden="true" size={18} /></button>
           </div>
-          <QuestCreateForm onCancel={close} onSubmit={submit} isSubmitting={mutation.create.isPending} submitError={mutation.create.error?.message ?? null} />
+          <QuestCreateForm onCancel={close} onSubmit={submit} isSubmitting={mutation.create.isPending} submitError={mutation.create.error?.message ?? null} submitFieldErrors={toQuestFormErrors(mutation.create.error)} onDirtyChange={setIsFormDirty} />
         </div>
       )}
     </section>

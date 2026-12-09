@@ -52,13 +52,10 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
   }
 
   return (
-    <>
-      <QuestCreatePage context="today" />
-      <div className="dashboard-placeholder">
+    <div className="dashboard-placeholder">
         <TodayQuestList />
         <QuickTodoList />
         <UpcomingEventsList />
-      </div>
-    </>
+    </div>
   )
 }
