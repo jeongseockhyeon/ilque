@@ -19,7 +19,9 @@ export interface QuestBasicFormValues {
 
 interface QuestCreateFormProps {
   onCancel?: () => void;
-  onSubmit: (values: QuestBasicFormValues) => void;
+  onSubmit: (values: QuestBasicFormValues) => void | Promise<void>;
+  isSubmitting?: boolean;
+  submitError?: string | null;
 }
 
 const questTypes: { value: QuestType; label: string; description: string }[] = [
@@ -53,7 +55,7 @@ function toPositiveInteger(value: string): number | null {
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
 }
 
-export function QuestCreateForm({ onCancel, onSubmit }: QuestCreateFormProps) {
+export function QuestCreateForm({ onCancel, onSubmit, isSubmitting = false, submitError = null }: QuestCreateFormProps) {
   const { categoriesQuery, resetPoliciesQuery, activeCategories, activeResetPolicies } = useQuestCreationData();
   const [title, setTitle] = useState(''); const [description, setDescription] = useState('');
   const [questType, setQuestType] = useState<QuestType>('CHECK'); const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
@@ -96,7 +98,7 @@ export function QuestCreateForm({ onCancel, onSubmit }: QuestCreateFormProps) {
       <fieldset className="quest-create-form__fieldset"><legend>반복 주기</legend><div className="quest-create-form__options quest-create-form__options--four">{recurrenceTypes.map((type) => <label className={`quest-create-form__option${recurrenceType === type.value ? ' quest-create-form__option--selected' : ''}`} key={type.value}><input type="radio" name="quest-recurrence" checked={recurrenceType === type.value} onChange={() => changeRecurrenceType(type.value)} /><span><strong>{type.label}</strong><small>{type.description}</small></span></label>)}</div></fieldset>
       {recurrenceType === 'CUSTOM' && <fieldset className="quest-create-form__fieldset"><legend>수행 요일</legend><div className="quest-create-form__day-options">{weekDays.map((day) => <label className={`quest-create-form__day-option${customDays.includes(day.value) ? ' quest-create-form__day-option--selected' : ''}`} key={day.value}><input type="checkbox" checked={customDays.includes(day.value)} onChange={() => toggleCustomDay(day.value)} /><span>{day.label}</span></label>)}</div><span className="quest-create-form__field-hint">수행할 요일을 하나 이상 선택해 주세요.</span></fieldset>}
       <fieldset className="quest-create-form__fieldset"><legend>난이도</legend><div className="quest-create-form__options quest-create-form__options--four">{difficulties.map((level) => <label className={`quest-create-form__option${difficulty === level.value ? ' quest-create-form__option--selected' : ''}`} key={level.value}><input type="radio" name="quest-difficulty" checked={difficulty === level.value} onChange={() => setDifficulty(level.value)} /><span><strong>{level.label}</strong><small>{level.description}</small></span></label>)}</div></fieldset>
-      {formError !== null && <p className="quest-create-form__error" role="alert">{formError}</p>}<footer className="quest-create-form__actions">{onCancel && <button type="button" className="quest-create-form__cancel" onClick={onCancel}>취소</button>}<button type="submit">다음 단계</button></footer>
+      {(formError ?? submitError) !== null && <p className="quest-create-form__error" role="alert">{formError ?? submitError}</p>}<footer className="quest-create-form__actions">{onCancel && <button type="button" className="quest-create-form__cancel" onClick={onCancel} disabled={isSubmitting}>취소</button>}<button type="submit" disabled={isSubmitting || categoriesQuery.isLoading || resetPoliciesQuery.isLoading || categoriesQuery.isError || resetPoliciesQuery.isError || activeCategories.length === 0 || (recurrenceType !== 'ONCE' && activeResetPolicies.length === 0)}>{isSubmitting ? '생성 중…' : 'Quest 생성'}</button></footer>
     </form>
   );
 }

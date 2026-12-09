@@ -130,6 +130,8 @@
   border: 1px solid var(--color-border-strong);
 }
 
+.quest-create-form__actions button:disabled { cursor: wait; opacity: .6; }
+
 @media (max-width: 720px) {
   .quest-create-form { grid-template-columns: 1fr; padding: var(--space-5); }
   .quest-create-form__field--full,
