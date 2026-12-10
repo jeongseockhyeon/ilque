@@ -4,7 +4,7 @@
 
 본 문서는 **일퀘 (ilque)** 프로젝트의 `ilque-fe/` 디렉터리에서 AI Agent가 준수해야 할 프론트엔드 아키텍처, 코딩 컨벤션, 상태 관리 및 UI/UX 구현 규칙을 정의합니다.
 
-본 문서는 Root `agent.md`의 도메인 및 비즈니스 규칙을 **프론트엔드에서 어떻게 표현하고 소비할 것인지**를 정의합니다.
+본 문서는 Root `AGENTS.md`의 도메인 및 비즈니스 규칙을 **프론트엔드에서 어떻게 표현하고 소비할 것인지**를 정의합니다.
 
 Root Agent와 충돌하는 규칙은 이 문서보다 Root Agent의 규칙을 우선합니다.
 
@@ -100,7 +100,7 @@ React Renderer Process
 
 ```text
 ilque-fe/
-├── agent.md
+├── AGENTS.md
 ├── electron/
 │   ├── main.ts
 │   └── preload.ts
@@ -564,7 +564,7 @@ export type QuestExecutionStatus =
 
 ### 작업 전
 
-1. Root `agent.md`를 확인합니다.
+1. Root `AGENTS.md`를 확인합니다.
 2. 현재 FE 디렉터리 구조와 package 의존성을 확인합니다.
 3. 관련 API Service, Type, Query/Mutation, Component의 기존 구현을 확인합니다.
 4. 변경 범위를 먼저 파악합니다.

@@ -6,14 +6,14 @@
 
 > **우선순위**
 > 1. `docs/project-spec.md` (설계 Source of Truth)
-> 2. 프로젝트 루트 `agent.md`
+> 2. 프로젝트 루트 `AGENTS.md`
 > 3. 본 문서
 > 4. 기존 코드의 관례
 >
 > 상위 문서와 본 문서가 충돌하면 `docs/project-spec.md`를 설계 기준으로 하며, 구현 범위에 추가 판단이 필요하면 충돌 내용을 먼저 사용자에게 명시합니다.
 
-프로젝트 루트 공통 지침 문서의 실제 파일명은 `agent.md`이며, 본 문서는
-백엔드 전용 지침 문서 `ilque-be/agent.md`입니다. 도메인 식별자 필드는
+프로젝트 루트 공통 지침 문서의 실제 파일명은 `AGENTS.md`이며, 본 문서는
+백엔드 전용 지침 문서 `ilque-be/AGENTS.md`입니다. 도메인 식별자 필드는
 해당 도메인의 lower camel case 이름에 `Id`를 붙인 `{domain}Id` 형식을
 사용합니다. 예: `userId`, `categoryId`, `resetPolicyId`, `questId`.
 
@@ -71,7 +71,7 @@
 
 ```text
 ilque-be/
-├── agent.md
+├── AGENTS.md
 ├── build.gradle
 └── src/
     ├── main/
@@ -601,7 +601,7 @@ Controller API의 Request/Response에 Entity를 직접 노출하지 않습니다
 
 ### 7.5 API 응답 규격
 
-루트 `agent.md`의 공통 Response Envelope를 따른다. 일반 API의 성공/오류 응답은 모두 동일한 Envelope를 사용하며, 필드는 `success`, `data`, `error`, `timestamp`로 구성한다.
+루트 `AGENTS.md`의 공통 Response Envelope를 따른다. 일반 API의 성공/오류 응답은 모두 동일한 Envelope를 사용하며, 필드는 `success`, `data`, `error`, `timestamp`로 구성한다.
 
 - 성공 시 `success=true`, `error=null`이다. 데이터가 없는 성공 응답은 `data=null`로 표현한다.
 - 오류 시 `success=false`, `data=null`이다.
@@ -866,7 +866,7 @@ Windows 환경에서는 다음 명령도 사용할 수 있습니다.
 
 ### 12.1 작업 전
 
-1. `docs/project-spec.md`, 루트 `agent.md`, 본 문서를 먼저 확인합니다.
+1. `docs/project-spec.md`, 루트 `AGENTS.md`, 본 문서를 먼저 확인합니다.
 2. 관련 도메인의 기존 코드와 API를 확인합니다.
 3. 기존 Entity/DTO/Repository/Service/Controller 구조를 확인합니다.
 4. 기존 계약과 새 요구사항의 충돌 여부를 확인합니다.

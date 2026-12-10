@@ -184,8 +184,13 @@ Category ──< CalendarEvent (선택)
 
 | 문서 | 설명 |
 |---|---|
-| [`agent.md`](./agent.md) | 전체 프로젝트 AI 개발 규칙 |
-| [`ilque-fe/agent.md`](./ilque-fe/agent.md) | Frontend AI 개발 규칙 |
-| [`ilque-be/agent.md`](./ilque-be/agent.md) | Backend AI 개발 규칙 |
+| [`AGENTS.md`](./AGENTS.md) | 전체 프로젝트 공통 개발 규칙 |
+| [`ilque-fe/AGENTS.md`](./ilque-fe/AGENTS.md) | Frontend 개발 규칙 |
+| [`ilque-be/AGENTS.md`](./ilque-be/AGENTS.md) | Backend 개발 규칙 |
+| [`PM.md`](./PM.md) | 제품·요구사항 관리 기준 |
+| [`DEV.md`](./DEV.md) | 개발 협업 및 구현 기준 |
+| [`QA.md`](./QA.md) | 품질·검증 기준 |
+| [`DEVOPS.md`](./DEVOPS.md) | 로컬 실행·패키징·운영 기준 |
+| [`TASKS.md`](./TASKS.md) | 마일스톤과 작업 백로그 현황 |
 | [`docs/project-spec.md`](./docs/project-spec.md) | 프로젝트 기획 및 개발 기준 |
 

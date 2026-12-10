@@ -1,0 +1,93 @@
+# 작업 백로그 및 마일스톤 현황
+
+> 확인 기준일: 2026-12-10. GitHub 조회 시점의 열린 마일스톤과 열린 이슈를 기록했습니다. 원격 상태는 변경될 수 있으므로 실행 전 다시 확인합니다.
+
+## 열린 GitHub 마일스톤
+
+| 마일스톤 | 열린 이슈 | 닫힌 이슈 | 범위 |
+|---|---:|---:|---|
+| M6. Game Quest | 2 | 2 | Category·ResetPolicy 기반 게임 숙제와 게임별 Quest 조회·관리 |
+| M7. CalendarEvent / Reminder | 1 | 0 | 일정·게임 이벤트 CRUD, 기간 조회, Upcoming, 알림 대상 계산, 화면 연동 |
+| M8. Electron Tray / Notification | 1 | 0 | 트레이·데스크톱 알림, 백엔드 수명주기 및 패키징 환경 검증 |
+
+## 열린 이슈
+
+| 이슈 | 마일스톤 | 라벨 | 요약 |
+|---|---|---|---|
+| #37 Game Quest 목록 및 Category별 조회 화면 구현 | M6. Game Quest | `enhancement` | Category로 그룹화·필터링하고 반복, ResetPolicy, 활성 상태 및 생성·수정 진입점을 제공하는 목록 UI |
+| #36 Quest 수정 및 활성 상태 관리 UI 구현 | M6. Game Quest | `enhancement` | 상세·수정 API와 입력 검증, 활성 전환, 캐시 갱신을 구현하고 과거 Execution 이력을 보존 |
+| #8 Quest 입력값 검증 및 백엔드 테스트 | M1. Quest Core (열린 이슈에 표시된 연결값) | `enhancement` | DTO·Category·ResetPolicy 검증, Service/API 테스트, 공통 오류 응답 및 빌드 검증 |
+| [#40 CalendarEvent CRUD 및 Upcoming 화면 연동](https://github.com/jeongseockhyeon/ilque/issues/40) | M7. CalendarEvent / Reminder | `enhancement` | 일정·이벤트 CRUD, 기간·Upcoming 조회, reminderAt 대상 계산 및 화면 연동 |
+| [#41 Electron 트레이·알림 및 앱 수명주기 안정화](https://github.com/jeongseockhyeon/ilque/issues/41) | M8. Electron Tray / Notification | `enhancement` | 트레이·알림과 백엔드 생명주기, 패키징 환경 DB 경로·종료 검증 |
+
+현재 열린 이슈는 총 5개이며, 조회 결과 마일스톤 미지정 이슈는 없습니다. #8은 열린 이슈지만 M1은 현재 열린 마일스톤 목록에 없습니다. 이슈 조회에서 확인한 M1 연결 정보는 그대로 기록했습니다.
+
+## 후속 작업 제안
+
+M7과 M8은 열린 마일스톤이었으나 연결된 이슈가 없어 승인된 작업 단위로 이슈를 추가했습니다.
+
+### M7 이슈 #40
+
+- 제목: `[Feature] CalendarEvent CRUD 및 Upcoming 화면 연동`
+- 마일스톤: `M7. CalendarEvent / Reminder`
+- 라벨: `enhancement`
+- 본문 초안:
+  - 개요: 개인 일정과 게임 이벤트를 관리하고 기간 및 Upcoming 화면에서 확인하는 기능을 완성한다. CalendarEvent는 QuestExecution이나 성장 보상을 생성하지 않는다.
+  - 작업: CRUD API·화면 연동, 날짜/기간 조회, Upcoming 표시, `reminderAt` 알림 대상 계산, Dashboard·캘린더 연동, 로딩·빈 결과·오류 처리
+  - 완료 조건: 일정 생성·조회·수정·삭제, 기간 조회 및 Upcoming 동작, 알림 대상 계산, 화면 상태별 처리와 관련 테스트 확인
+
+### M8 이슈 #41
+
+- 제목: `[Feature] Electron 트레이·알림 및 앱 수명주기 안정화`
+- 마일스톤: `M8. Electron Tray / Notification`
+- 라벨: `enhancement`
+- 본문 초안:
+  - 개요: 패키징된 데스크톱 앱에서 백엔드 프로세스와 트레이·알림이 안정적으로 동작하도록 한다.
+  - 작업: 시스템 트레이, 데스크톱 알림, 백엔드 실행·종료 수명주기 확인, 패키징 환경의 DB 경로와 앱 종료 검증
+  - 완료 조건: 개발·패키징 환경에서 앱 실행과 종료, 트레이·알림, 데이터 경로와 보존을 검증하고 결과를 기록
+
+## 승인된 GitHub 반영 기록
+
+사용자가 두 항목을 승인한 뒤 아래 PowerShell `gh` 명령을 실행해 이슈를 생성했습니다. GitHub가 반환한 이슈 번호는 #40과 #41입니다.
+
+```powershell
+$m7Body = @'
+## 개요
+개인 일정과 게임 이벤트를 관리하고 기간 및 Upcoming 화면에서 확인하는 기능을 완성한다. CalendarEvent는 QuestExecution이나 성장 보상을 생성하지 않는다.
+
+## 작업 내용
+- [ ] CalendarEvent CRUD API 및 화면 연동
+- [ ] 날짜/기간 조회 및 Upcoming 표시
+- [ ] reminderAt 기반 알림 대상 계산
+- [ ] Dashboard 및 캘린더 화면 연동
+- [ ] 로딩·빈 결과·오류 상태와 관련 테스트 처리
+
+## 완료 조건
+- [ ] 일정·이벤트를 생성·조회·수정·삭제할 수 있다.
+- [ ] 기간 조회 및 Upcoming 화면에서 일정을 확인할 수 있다.
+- [ ] reminderAt 기반 알림 대상이 계산된다.
+- [ ] Dashboard·캘린더 연동과 화면 상태별 처리가 검증된다.
+- [ ] CalendarEvent 변경이 QuestExecution, EXP, Level, Streak에 영향을 주지 않는다.
+'@
+gh issue create --repo jeongseockhyeon/ilque --title "[Feature] CalendarEvent CRUD 및 Upcoming 화면 연동" --label enhancement --milestone "M7. CalendarEvent / Reminder" --body $m7Body
+
+$m8Body = @'
+## 개요
+패키징된 데스크톱 앱에서 백엔드 프로세스와 트레이·알림이 안정적으로 동작하도록 한다.
+
+## 작업 내용
+- [ ] 시스템 트레이 구현
+- [ ] 데스크톱 알림 구현
+- [ ] 백엔드 프로세스 실행·종료 수명주기 검증
+- [ ] 패키징 환경의 DB 경로 및 앱 종료 검증
+
+## 완료 조건
+- [ ] 데스크톱 앱에서 트레이와 알림을 사용할 수 있다.
+- [ ] 백엔드 프로세스가 앱 생명주기에 맞게 실행·종료된다.
+- [ ] 패키징 환경의 DB 경로와 기존 데이터 보존을 검증한다.
+- [ ] 실행·종료 및 검증 결과를 기록한다.
+'@
+gh issue create --repo jeongseockhyeon/ilque --title "[Feature] Electron 트레이·알림 및 앱 수명주기 안정화" --label enhancement --milestone "M8. Electron Tray / Notification" --body $m8Body
+```
+
+생성 결과: [#40](https://github.com/jeongseockhyeon/ilque/issues/40), [#41](https://github.com/jeongseockhyeon/ilque/issues/41)

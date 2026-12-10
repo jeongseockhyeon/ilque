@@ -1,4 +1,4 @@
-# 프로젝트 규칙 및 AI 에이전트 지침 (Root Agent Rules)
+# 프로젝트 공통 지침 (AGENTS.md)
 
 ## 언어 및 응답 규칙
 
@@ -38,28 +38,33 @@
 
 ``` text
 ilque/
-├── agent.md
+├── AGENTS.md
+├── PM.md
+├── DEV.md
+├── QA.md
+├── DEVOPS.md
+├── TASKS.md
 ├── ilque-fe/
-│   └── agent.md
+│   └── AGENTS.md
 └── ilque-be/
-    └── agent.md
+    └── AGENTS.md
 ```
 
--   `ilque-fe/` 작업은 `ilque-fe/agent.md`를 우선 준수합니다.
--   `ilque-be/` 작업은 `ilque-be/agent.md`를 우선 준수합니다.
+-   `ilque-fe/` 작업은 `ilque-fe/AGENTS.md`를 우선 준수합니다.
+-   `ilque-be/` 작업은 `ilque-be/AGENTS.md`를 우선 준수합니다.
 -   전체 시스템 구조, 도메인 용어, 비즈니스 규칙, API 계약의 Source of
     Truth는 `docs/project-spec.md`입니다. 본 문서는 그 설계 결정을 AI 작업
     규칙에 반영합니다.
--   작업 전 `docs/project-spec.md`와 작업 대상 하위 디렉터리의 `agent.md`를
-    확인합니다. ResetPolicy 백엔드 작업은 특히 `ilque-be/agent.md`의 상세
+-   작업 전 `docs/project-spec.md`와 작업 대상 하위 디렉터리의 `AGENTS.md`를
+    확인합니다. ResetPolicy 백엔드 작업은 특히 `ilque-be/AGENTS.md`의 상세
     구현 기준을 함께 확인합니다.
 -   하위 Agent가 `project-spec.md` 또는 Root의 공통 규칙과 충돌하는 구현을
     제안하면 임의로 구현하지 않고 사용자에게 알립니다.
 -   문서 간 충돌을 발견하면 임의로 한쪽을 선택해 구현하지 않고, 충돌 항목과
     영향 범위를 보고합니다. 확정 요구사항, 제안 사항, 미결정 사항을
     구분해서 기록합니다.
--   루트 공통 지침 문서의 실제 파일명은 `agent.md`입니다. 백엔드 전용 지침
-    문서는 `ilque-be/agent.md`이며 두 문서를 혼동하지 않습니다.
+-   루트 공통 지침 문서의 실제 파일명은 `AGENTS.md`입니다. 백엔드 전용 지침
+    문서는 `ilque-be/AGENTS.md`이며 두 문서를 혼동하지 않습니다.
 -   도메인 식별자 필드는 해당 도메인의 lower camel case 이름에 `Id`를 붙인
     `{domain}Id` 형식을 사용합니다. 예: `userId`, `categoryId`,
     `resetPolicyId`, `questId`.
@@ -184,7 +189,7 @@ ResetPolicy 작업 시 다음 공통 원칙을 적용합니다.
 
 - Quest의 반복 유형(`RecurrenceType`)과 ResetPolicy의 초기화 경계 유형은 서로 다른 개념입니다.
 - Category와 ResetPolicy는 독립적인 도메인이며, Quest가 각각을 참조하는 구조를 전제로 합니다. 둘 사이에 직접적인 소유 관계를 만들지 않습니다.
-- `DAILY`, `WEEKLY`, `CUSTOM`의 세부 규칙과 `timezone`·DST 처리는 `docs/project-spec.md` 및 `ilque-be/agent.md`의 정의를 따릅니다.
+- `DAILY`, `WEEKLY`, `CUSTOM`의 세부 규칙과 `timezone`·DST 처리는 `docs/project-spec.md` 및 `ilque-be/AGENTS.md`의 정의를 따릅니다.
 - 날짜 및 주 간격은 달력상의 간격으로 계산하며 고정된 초 단위 간격으로 대체하지 않습니다.
 - `CUSTOM + DAY`의 최초 경계는 Quest 최초 생성 `Instant`를 정책 `timezone`의 현지 날짜로 변환한 뒤 `interval`일을 더한 날짜의 `resetTime`으로 계산합니다.
 - `CUSTOM + WEEK`의 최초 경계는 Quest 최초 생성 `Instant`가 포함된 주의 `weekStartDay` 기준 시작일에 `interval`주를 더한 날짜의 `resetTime`으로 계산합니다.
@@ -508,7 +513,7 @@ SQLite 설정 방향: - WAL - `synchronous=NORMAL` - `busy_timeout=5000ms`
 유지합니다. - 중복 Complete로 보상이 중복 지급되지 않아야 합니다. - 과거
 QuestExecution 이력을 임의로 수정/삭제하지 않습니다.
 
-구체적인 JPA/Repository 구현은 `ilque-be/agent.md`에서 정의합니다.
+구체적인 JPA/Repository 구현은 `ilque-be/AGENTS.md`에서 정의합니다.
 
 ### 10.1 Schema 관리
 
@@ -558,14 +563,15 @@ MVP는 SQLite와 JPA/Hibernate로 스키마를 관리합니다. 초기 개발 �
 
 ## 12. Git 커밋 컨벤션
 
--   `feat`: 기능 추가
--   `fix`: 버그 수정
--   `refactor`: 기능 변경 없는 리팩토링
--   `docs`: 문서 수정
--   `style`: 포맷팅 등
--   `test`: 테스트 추가/수정
+-   기본적으로 Conventional Commits의 유형을 사용합니다: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore` 등.
+-   백엔드 커밋 메시지는 `feat(be) : #<이슈번호> <한국어 한 줄 요약>` 형식을 사용합니다.
+-   프론트엔드 커밋 메시지는 `feat(fe) : #<이슈번호> <한국어 한 줄 요약>` 형식을 사용합니다.
+-   버그 수정·리팩터링·테스트 등은 실제 변경에 맞춰 유형을 바꾸되, BE/FE 범위와 이슈 번호를 표시합니다. 예: `fix(be) : #14 완료 재요청 시 보상 중복 방지`.
+-   문서만 변경하는 경우 `docs: <한국어 한 줄 요약>`처럼 Conventional Commits 유형을 사용합니다.
+-   제목은 해당 작업에서 구현하거나 변경한 내용을 한국어 한 줄로 요약합니다. 세부 사례는 `git log`의 기존 기록을 확인합니다.
+-   관련 없는 변경을 하나의 커밋에 섞지 않고, 하나의 커밋은 하나의 논리적인 변경 단위로 유지합니다.
 
-하나의 커밋은 하나의 논리적인 변경 단위를 갖도록 합니다.
+커밋하기 전에 변경 내용을 검토하고, 사용자에게 사용할 **정확한 커밋 메시지**를 먼저 제시합니다. 기존 협업 절차에 따라 사용자의 승인을 받은 뒤에만 커밋을 생성합니다. 승인한 메시지와 실제 커밋 메시지는 일치해야 합니다.
 
 ------------------------------------------------------------------------
 
@@ -573,7 +579,7 @@ MVP는 SQLite와 JPA/Hibernate로 스키마를 관리합니다. 초기 개발 �
 
 ### 작업 전
 
-1.  작업 대상 폴더의 `agent.md`를 읽습니다.
+1.  작업 대상 폴더의 `AGENTS.md`를 읽습니다.
 2.  기존 코드 구조를 확인합니다.
 3.  변경의 도메인/API/파일 영향 범위를 파악합니다.
 4.  기획서와 기존 구현의 충돌을 확인합니다.
@@ -654,9 +660,9 @@ MVP는 SQLite와 JPA/Hibernate로 스키마를 관리합니다. 초기 개발 �
 ## 14. 개발 우선순위
 
 ``` text
-1. Root agent.md 확정
-2. ilque-fe/agent.md 작성
-3. ilque-be/agent.md 작성
+1. Root AGENTS.md 확정
+2. ilque-fe/AGENTS.md 작성
+3. ilque-be/AGENTS.md 작성
 4. 프로젝트 디렉터리/패키지 구조 확정
 5. DB Schema 및 Entity 관계 확정
 6. API Contract 확정
