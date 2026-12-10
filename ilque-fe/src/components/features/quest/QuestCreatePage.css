@@ -1,0 +1,32 @@
+.quest-create-page {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto var(--space-6);
+}
+
+.quest-create-page__header,
+.quest-create-page__form-panel {
+  padding: var(--space-6);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.quest-create-page__header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-5); }
+.quest-create-page__header h2 { margin-top: var(--space-2); }
+.quest-create-page__header p { margin-top: var(--space-2); color: var(--color-text-muted); }
+.quest-create-page__open { display: inline-flex; align-items: center; gap: var(--space-2); padding: 10px 16px; color: var(--color-text-strong); background: var(--color-accent); border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; }
+.quest-create-page__open:disabled { cursor: default; opacity: .6; }
+.quest-create-page__success { display: flex; align-items: center; gap: var(--space-2); width: fit-content; padding: 10px 14px; color: var(--color-success); background: rgba(91, 214, 160, .12); border: 1px solid rgba(91, 214, 160, .36); border-radius: var(--radius-sm); font-size: 13px; }
+.quest-create-page__form-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.quest-create-page__form-header button { display: grid; place-items: center; padding: 6px; color: var(--color-text-muted); background: transparent; border-radius: var(--radius-sm); }
+.quest-create-page__form-header button:hover { color: var(--color-text-strong); background: var(--color-surface-hover); }
+.quest-create-page__form-panel .quest-create-form { padding: 0; background: transparent; border: 0; border-radius: 0; }
+
+@media (max-width: 560px) {
+  .quest-create-page__header { flex-direction: column; padding: var(--space-5); }
+  .quest-create-page__open { width: 100%; justify-content: center; }
+  .quest-create-page__form-panel { padding: var(--space-5); }
+}

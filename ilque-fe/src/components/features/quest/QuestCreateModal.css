@@ -1,0 +1,56 @@
+.quest-create-modal__open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 12px;
+  color: var(--color-text-strong);
+  background: var(--color-accent);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.quest-create-modal__open:disabled { cursor: default; opacity: .6; }
+.quest-create-modal__success { display: inline-flex; align-items: center; gap: 5px; margin-right: var(--space-2); color: var(--color-success); font-size: 11px; font-weight: 700; }
+
+.quest-create-modal__backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  overflow-y: auto;
+  background: rgba(4, 7, 18, .72);
+}
+
+.quest-create-modal {
+  width: min(760px, 100%);
+  max-height: calc(100svh - var(--space-8));
+  overflow-y: auto;
+  background: var(--color-background);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.quest-create-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.quest-create-modal__header h2 { margin-top: var(--space-2); }
+.quest-create-modal__header p { margin-top: var(--space-2); color: var(--color-text-muted); }
+.quest-create-modal__header > button { display: grid; place-items: center; padding: 6px; color: var(--color-text-muted); background: transparent; border-radius: var(--radius-sm); }
+.quest-create-modal__header > button:hover { color: var(--color-text-strong); background: var(--color-surface-hover); }
+
+.quest-create-modal .quest-create-form { padding: var(--space-6); background: transparent; border: 0; border-radius: 0; }
+
+@media (max-width: 600px) {
+  .quest-create-modal__backdrop { align-items: start; padding: var(--space-3); }
+  .quest-create-modal__header { padding: var(--space-5) var(--space-5) 0; }
+  .quest-create-modal .quest-create-form { padding: var(--space-5); }
+}

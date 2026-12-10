@@ -188,3 +188,37 @@ export interface QuestReferenceResponse {
   resetPolicyId: number | null;
   active: boolean;
 }
+
+export type RecurrenceType = 'ONCE' | 'DAILY' | 'WEEKLY' | 'CUSTOM';
+
+export type Difficulty = 'EASY' | 'NORMAL' | 'HARD' | 'EPIC';
+
+export interface QuestResponse {
+  questId: number;
+  title: string;
+  description: string | null;
+  questType: QuestType;
+  recurrenceType: RecurrenceType;
+  difficulty: Difficulty;
+  categoryId: number | null;
+  resetPolicyId: number | null;
+  customDays: WeekStartDay[];
+  targetCount: number | null;
+  targetTimeMinutes: number | null;
+  baseExp: number;
+  expPerMinute: number;
+  active: boolean;
+}
+
+export interface QuestRequest {
+  title: string;
+  description: string | null;
+  questType: QuestType;
+  recurrenceType: RecurrenceType;
+  difficulty: Difficulty;
+  categoryId: number;
+  resetPolicyId?: number;
+  customDays?: WeekStartDay[];
+  targetCount?: number;
+  targetTimeMinutes?: number;
+}

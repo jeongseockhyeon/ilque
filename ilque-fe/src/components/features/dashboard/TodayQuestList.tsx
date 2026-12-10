@@ -2,6 +2,7 @@ import { Check, ClipboardCheck, Clock3, LoaderCircle, SkipForward, X } from 'luc
 import { useState } from 'react'
 import type { CompleteExecutionRequest, QuestExecutionResponse, QuestExecutionStatus, QuestType } from '../../../api/types'
 import { useExecutionMutation } from '../../../hooks/useExecutionMutation'
+import { QuestCreateModal } from '../quest/QuestCreateModal'
 import { useTodayQuery } from '../../../hooks/useTodayQuery'
 import { EmptyState, ErrorState, LoadingState } from '../../common/DataState'
 
@@ -305,7 +306,10 @@ export function TodayQuestList() {
           <h2 id="today-quest-list-title">오늘의 Quest</h2>
           <p>오늘 수행할 QuestExecution을 확인하세요.</p>
         </div>
-        <span className="dashboard-placeholder__badge">{executions.length}개</span>
+        <div className="today-quest-list__header-actions">
+          <QuestCreateModal context="today" />
+          <span className="dashboard-placeholder__badge">{executions.length}개</span>
+        </div>
       </div>
 
       {isError && <ErrorState className="today-quest-list__inline-state" compact message={error instanceof Error ? error.message : 'Today 데이터를 갱신하지 못했습니다.'} onRetry={() => void refetch()} retrying={isFetching} />}
