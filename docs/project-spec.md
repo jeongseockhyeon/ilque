@@ -232,24 +232,27 @@ Reset은 Quest 상태를 초기화하는 작업이 아닙니다. 앱 실행 또�
 - 정책의 활성 여부를 변경할 때는 해당 정책을 사용하는 Quest와의 관계를 검증합니다.
 - 비활성 정책은 신규 Quest 할당에 사용할 수 없습니다.
 - 현재 Service는 Quest가 참조 중인 ResetPolicy의 경계 규칙 변경을 거부하고, 활성 Quest가 참조 중인 정책의 비활성화를 거부합니다.
-- Quest 수정 경로에서 ResetPolicy 참조를 변경할 수 있습니다. 다만 재할당 시 `lastProcessedResetAt` 및 진행 중 Execution의 처리 방식과 사용자 확인 흐름은 명세대로 완결되었는지 확인이 필요합니다.
+- Quest 수정 경로에서 ResetPolicy 참조를 변경할 수 있습니다. 대상 정책이 활성 상태이고 진행 중인 Execution이 있는 경우에는 사용자 확인을 받은 뒤 저장합니다.
 
 ### 정책 재할당 및 수행 이력
 
-Quest의 ResetPolicy 참조 변경 경로는 존재합니다. 현재 구현은 Quest 정의를 갱신하지만, 사용자 확인, 기존 처리 경계 및 현재 Execution과 이력의 전환 정책을 명세의 완료 기준으로 모두 보장하는 것으로 간주하지 않습니다. 다음 동작을 확정하고 테스트해야 합니다.
+MVP에서는 Quest의 ResetPolicy 재할당을 저장 즉시 반영합니다. ResetPolicy 변경은 Quest 정의의 변경이며, 이미 생성된 QuestExecution 수행기록의 변경이 아닙니다.
 
 Quest를 다른 ResetPolicy로 재할당할 때는 다음을 요구합니다.
 
 1. 대상 정책이 활성 상태인지 확인합니다.
 2. Quest의 원래 생성 시각 `Instant`를 유지합니다.
-3. 새 정책의 `timezone`과 규칙으로 주기를 다시 계산합니다.
-4. 현재 주기 상태를 초기화해야 하는지 판단합니다.
-5. 상태 초기화가 필요하면 사용자 확인을 받습니다.
-6. 최종 확인 요청 시점에 대상 정책의 활성 상태와 Quest 참조 상태를 다시 검증합니다.
-7. 정책 참조 변경, 필요한 상태 초기화 및 `lastProcessedResetAt` 기록을 원자적으로 반영합니다.
-8. 사용자가 취소하면 기존 정책 참조와 상태를 유지합니다.
+3. 진행 중인 QuestExecution이 있으면 사용자 확인을 받습니다.
+4. 최종 확인 요청 시점에 대상 정책의 활성 상태와 Quest 참조 상태를 다시 검증합니다.
+5. 확인 후 Quest의 `resetPolicyId`를 저장 즉시 새 정책으로 변경합니다.
+6. 이미 생성된 QuestExecution의 `periodStart`, `periodEnd`, `status`, 실제 수행량 및 `earnedExp`는 변경하지 않습니다.
+7. 진행 중인 QuestExecution을 새 ResetPolicy 기준으로 재계산하거나 재생성하지 않습니다.
+8. 이후 새로운 QuestExecution을 생성할 때부터 새 ResetPolicy의 규칙을 사용합니다.
+9. 사용자가 취소하면 기존 정책 참조와 상태를 유지합니다.
 
-재할당 UI와 상태 전환의 제품 동작은 구현 및 테스트 증거를 확인하기 전까지 완료된 것으로 취급하지 않습니다.
+QuestExecution은 Quest의 특정 기간에 대한 수행기록이므로 ResetPolicy 변경에 따라 기존 기록을 소급 변경하지 않습니다. `QuestExecution`에 별도 `resetPolicyId`를 추가하지 않으며, 새 Execution 생성 시점의 Quest ResetPolicy를 사용합니다.
+
+재할당 UI와 상태 전환의 제품 동작은 위 규칙과 구현·검증 증거를 확인한 뒤 완료로 취급합니다.
 
 ### 앱 재시작과 누락된 초기화
 

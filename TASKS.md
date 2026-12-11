@@ -22,6 +22,18 @@
 
 현재 열린 이슈는 총 5개이며, 마일스톤 미지정 이슈는 없습니다. #8은 열린 이슈로 닫힌 M1 마일스톤에 연결되어 있습니다.
 
+## M6 Quest 수정 정책 결정사항
+
+M6 #36 구현에 적용하는 확정 정책입니다.
+
+- Quest의 ResetPolicy 변경은 저장 즉시 Quest 정의에 반영합니다.
+- 대상 ResetPolicy는 활성 상태인지 확인하며, 진행 중인 QuestExecution이 있으면 사용자 확인을 받습니다.
+- 이미 생성된 QuestExecution의 `periodStart`, `periodEnd`, `status`, 실제 수행량 및 `earnedExp`는 변경하지 않습니다.
+- 진행 중인 QuestExecution을 새 ResetPolicy 기준으로 재계산하거나 재생성하지 않습니다.
+- 이후 새로운 QuestExecution을 생성할 때부터 새 ResetPolicy를 사용합니다.
+- `QuestExecution`에 별도 `resetPolicyId`를 추가하지 않습니다.
+- 사용자가 재할당을 취소하면 기존 Quest 정책과 상태를 유지합니다.
+
 ## M7·M8에 승인 등록된 작업 이슈
 
 M7과 M8에 기존 이슈가 없었던 시점에 사용자 승인을 받아 각각 #40과 #41을 생성했습니다. 아래 내용은 현재 GitHub 이슈에 등록된 요약입니다.
