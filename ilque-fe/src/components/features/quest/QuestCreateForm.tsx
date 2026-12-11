@@ -20,7 +20,23 @@ export interface QuestBasicFormValues {
 export type QuestFormField = 'title' | 'description' | 'categoryId' | 'resetPolicyId' | 'customDays' | 'targetCount' | 'targetTimeMinutes';
 export type QuestFormErrors = Partial<Record<QuestFormField, string>>;
 
+const DEFAULT_FORM_VALUES: QuestBasicFormValues = {
+  title: '',
+  description: null,
+  questType: 'CHECK',
+  difficulty: 'NORMAL',
+  recurrenceType: 'DAILY',
+  categoryId: 0,
+  resetPolicyId: null,
+  customDays: [],
+  targetCount: 1,
+  targetTimeMinutes: 30,
+};
+
 interface QuestCreateFormProps {
+  initialValues?: QuestBasicFormValues;
+  submitLabel?: string;
+  submittingLabel?: string;
   onCancel?: () => void;
   onSubmit: (values: QuestBasicFormValues) => void | Promise<void>;
   isSubmitting?: boolean;
@@ -61,16 +77,37 @@ function toPositiveInteger(value: string): number | null {
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : null;
 }
 
-export function QuestCreateForm({ onCancel, onSubmit, isSubmitting = false, submitError = null, submitFieldErrors = {}, onDirtyChange }: QuestCreateFormProps) {
+export function QuestCreateForm({ initialValues, submitLabel = 'Quest 생성', submittingLabel = '생성 중…', onCancel, onSubmit, isSubmitting = false, submitError = null, submitFieldErrors = {}, onDirtyChange }: QuestCreateFormProps) {
   const { categoriesQuery, resetPoliciesQuery, activeCategories, activeResetPolicies } = useQuestCreationData();
-  const [title, setTitle] = useState(''); const [description, setDescription] = useState('');
-  const [questType, setQuestType] = useState<QuestType>('CHECK'); const [difficulty, setDifficulty] = useState<Difficulty>('NORMAL');
-  const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>('DAILY'); const [customDays, setCustomDays] = useState<WeekStartDay[]>([]);
-  const [categoryId, setCategoryId] = useState(''); const [resetPolicyId, setResetPolicyId] = useState('');
-  const [targetCount, setTargetCount] = useState('1'); const [targetTimeMinutes, setTargetTimeMinutes] = useState('30');
+  const initialFormValues = initialValues ?? DEFAULT_FORM_VALUES;
+  const [title, setTitle] = useState(initialFormValues.title);
+  const [description, setDescription] = useState(initialFormValues.description ?? '');
+  const [questType, setQuestType] = useState<QuestType>(initialFormValues.questType);
+  const [difficulty, setDifficulty] = useState<Difficulty>(initialFormValues.difficulty);
+  const [recurrenceType, setRecurrenceType] = useState<RecurrenceType>(initialFormValues.recurrenceType);
+  const [customDays, setCustomDays] = useState<WeekStartDay[]>(initialFormValues.customDays);
+  const [categoryId, setCategoryId] = useState(initialFormValues.categoryId > 0 ? String(initialFormValues.categoryId) : '');
+  const [resetPolicyId, setResetPolicyId] = useState(initialFormValues.resetPolicyId === null ? '' : String(initialFormValues.resetPolicyId));
+  const [targetCount, setTargetCount] = useState(initialFormValues.targetCount === null ? '' : String(initialFormValues.targetCount));
+  const [targetTimeMinutes, setTargetTimeMinutes] = useState(initialFormValues.targetTimeMinutes === null ? '' : String(initialFormValues.targetTimeMinutes));
   const [fieldErrors, setFieldErrors] = useState<QuestFormErrors>({});
-  const isDirty = title !== '' || description !== '' || questType !== 'CHECK' || difficulty !== 'NORMAL' || recurrenceType !== 'DAILY' || customDays.length > 0 || categoryId !== '' || resetPolicyId !== '' || targetCount !== '1' || targetTimeMinutes !== '30';
+  const initialCategoryId = initialFormValues.categoryId > 0 ? String(initialFormValues.categoryId) : '';
+  const isDirty = title !== initialFormValues.title || description !== (initialFormValues.description ?? '') || questType !== initialFormValues.questType || difficulty !== initialFormValues.difficulty || recurrenceType !== initialFormValues.recurrenceType || customDays.join(',') !== initialFormValues.customDays.join(',') || categoryId !== initialCategoryId || resetPolicyId !== (initialFormValues.resetPolicyId === null ? '' : String(initialFormValues.resetPolicyId)) || targetCount !== (initialFormValues.targetCount === null ? '' : String(initialFormValues.targetCount)) || targetTimeMinutes !== (initialFormValues.targetTimeMinutes === null ? '' : String(initialFormValues.targetTimeMinutes));
   const errors = { ...submitFieldErrors, ...fieldErrors };
+
+  useEffect(() => {
+    setTitle(initialFormValues.title);
+    setDescription(initialFormValues.description ?? '');
+    setQuestType(initialFormValues.questType);
+    setDifficulty(initialFormValues.difficulty);
+    setRecurrenceType(initialFormValues.recurrenceType);
+    setCustomDays(initialFormValues.customDays);
+    setCategoryId(initialFormValues.categoryId > 0 ? String(initialFormValues.categoryId) : '');
+    setResetPolicyId(initialFormValues.resetPolicyId === null ? '' : String(initialFormValues.resetPolicyId));
+    setTargetCount(initialFormValues.targetCount === null ? '' : String(initialFormValues.targetCount));
+    setTargetTimeMinutes(initialFormValues.targetTimeMinutes === null ? '' : String(initialFormValues.targetTimeMinutes));
+    setFieldErrors({});
+  }, [initialFormValues]);
 
   useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -115,7 +152,7 @@ export function QuestCreateForm({ onCancel, onSubmit, isSubmitting = false, subm
       <fieldset className="quest-create-form__fieldset"><legend>반복 주기</legend><div className="quest-create-form__options quest-create-form__options--four">{recurrenceTypes.map((type) => <label className={`quest-create-form__option${recurrenceType === type.value ? ' quest-create-form__option--selected' : ''}`} key={type.value}><input type="radio" name="quest-recurrence" checked={recurrenceType === type.value} onChange={() => changeRecurrenceType(type.value)} /><span><strong>{type.label}</strong><small>{type.description}</small></span></label>)}</div></fieldset>
       {recurrenceType === 'CUSTOM' && <fieldset className="quest-create-form__fieldset"><legend>수행 요일</legend><div className="quest-create-form__day-options">{weekDays.map((day) => <label className={`quest-create-form__day-option${customDays.includes(day.value) ? ' quest-create-form__day-option--selected' : ''}`} key={day.value}><input type="checkbox" checked={customDays.includes(day.value)} onChange={() => toggleCustomDay(day.value)} /><span>{day.label}</span></label>)}</div>{errors.customDays && <span className="quest-create-form__field-error">{errors.customDays}</span>}<span className="quest-create-form__field-hint">수행할 요일을 하나 이상 선택해 주세요.</span></fieldset>}
       <fieldset className="quest-create-form__fieldset"><legend>난이도</legend><div className="quest-create-form__options quest-create-form__options--four">{difficulties.map((level) => <label className={`quest-create-form__option${difficulty === level.value ? ' quest-create-form__option--selected' : ''}`} key={level.value}><input type="radio" name="quest-difficulty" checked={difficulty === level.value} onChange={() => setDifficulty(level.value)} /><span><strong>{level.label}</strong><small>{level.description}</small></span></label>)}</div></fieldset>
-      {submitError && Object.keys(submitFieldErrors).length === 0 && <p className="quest-create-form__error" role="alert">{submitError}</p>}<footer className="quest-create-form__actions">{onCancel && <button type="button" className="quest-create-form__cancel" onClick={onCancel} disabled={isSubmitting}>취소</button>}<button type="submit" disabled={isSubmitting || categoriesQuery.isLoading || resetPoliciesQuery.isLoading || categoriesQuery.isError || resetPoliciesQuery.isError || activeCategories.length === 0 || (recurrenceType !== 'ONCE' && activeResetPolicies.length === 0)}>{isSubmitting ? '생성 중…' : 'Quest 생성'}</button></footer>
+      {submitError && Object.keys(submitFieldErrors).length === 0 && <p className="quest-create-form__error" role="alert">{submitError}</p>}<footer className="quest-create-form__actions">{onCancel && <button type="button" className="quest-create-form__cancel" onClick={onCancel} disabled={isSubmitting}>취소</button>}<button type="submit" disabled={isSubmitting || categoriesQuery.isLoading || resetPoliciesQuery.isLoading || categoriesQuery.isError || resetPoliciesQuery.isError || activeCategories.length === 0 || (recurrenceType !== 'ONCE' && activeResetPolicies.length === 0)}>{isSubmitting ? submittingLabel : submitLabel}</button></footer>
     </form>
   );
 }

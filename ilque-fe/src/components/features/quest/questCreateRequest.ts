@@ -1,5 +1,5 @@
 import { ApiHttpError } from '../../../api/client';
-import type { QuestRequest } from '../../../api/types';
+import type { QuestPatchRequest, QuestRequest } from '../../../api/types';
 import type { QuestBasicFormValues, QuestFormErrors } from './QuestCreateForm';
 
 export function toQuestRequest(values: QuestBasicFormValues): QuestRequest {
@@ -16,6 +16,21 @@ export function toQuestRequest(values: QuestBasicFormValues): QuestRequest {
   if (values.targetCount !== null) request.targetCount = values.targetCount;
   if (values.targetTimeMinutes !== null) request.targetTimeMinutes = values.targetTimeMinutes;
   return request;
+}
+
+export function toQuestPatchRequest(values: QuestBasicFormValues): QuestPatchRequest {
+  return {
+    title: values.title,
+    description: values.description,
+    questType: values.questType,
+    recurrenceType: values.recurrenceType,
+    difficulty: values.difficulty,
+    categoryId: values.categoryId,
+    resetPolicyId: values.recurrenceType === 'ONCE' ? null : values.resetPolicyId,
+    customDays: values.recurrenceType === 'CUSTOM' ? values.customDays : [],
+    targetCount: values.questType === 'CHECK' ? values.targetCount : null,
+    targetTimeMinutes: values.questType === 'TIME_BASED' ? values.targetTimeMinutes : null,
+  };
 }
 
 export function toQuestFormErrors(error: unknown): QuestFormErrors {
