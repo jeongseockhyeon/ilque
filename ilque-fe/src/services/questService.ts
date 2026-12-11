@@ -11,6 +11,14 @@ export const questsQueryKey = ['quests'] as const;
 export const questReferencesQueryKey = ['quest-references'] as const;
 export const questDetailQueryKey = (questId: number) => ['quests', questId] as const;
 
+export async function fetchQuests(signal?: AbortSignal): Promise<QuestResponse[]> {
+  const [activeQuests, inactiveQuests] = await Promise.all([
+    get<QuestResponse[]>('/quests', { signal }),
+    get<QuestResponse[]>('/quests/inactive', { signal }),
+  ]);
+  return [...activeQuests, ...inactiveQuests];
+}
+
 export function fetchQuest(questId: number, signal?: AbortSignal): Promise<QuestDetailResponse> {
   return get<QuestDetailResponse>(`/quests/${questId}`, { signal });
 }

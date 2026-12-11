@@ -1,5 +1,5 @@
 import { Check, ClipboardCheck, Clock3, LoaderCircle, SkipForward, X } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CompleteExecutionRequest, QuestExecutionResponse, QuestExecutionStatus, QuestType } from '../../../api/types'
 import { useExecutionMutation } from '../../../hooks/useExecutionMutation'
 import { QuestCreateModal } from '../quest/QuestCreateModal'
@@ -127,7 +127,6 @@ function QuestExecutionCard({
   }
 
   return (
-    <li className="today-quest-list__item">
       <article className="today-quest-card">
         <div className="today-quest-card__icon" aria-hidden="true">
           {execution.questTypeSnapshot === 'CHECK' ? <ClipboardCheck size={20} /> : <Clock3 size={20} />}
@@ -260,13 +259,13 @@ function QuestExecutionCard({
           {error !== null && <p className="today-quest-card__error" role="alert">{error}</p>}
         </div>
       </article>
-    </li>
   )
 }
 
 export function TodayQuestList() {
   const { data, error, isError, isLoading, isFetching, refetch } = useTodayQuery()
   const { isPending, getError, clearError, complete, skip } = useExecutionMutation()
+  const [selectedExecutionId, setSelectedExecutionId] = useState<number | null>(null)
 
   if (isLoading) {
     return (
@@ -298,6 +297,15 @@ export function TodayQuestList() {
 
   const executions = data?.executions ?? []
 
+  useEffect(() => {
+    setSelectedExecutionId((current) => {
+      if (current !== null && executions.some((execution) => execution.questExecutionId === current)) return current
+      return executions[0]?.questExecutionId ?? null
+    })
+  }, [executions])
+
+  const selectedExecution = executions.find((execution) => execution.questExecutionId === selectedExecutionId) ?? null
+
   return (
     <section className="today-quest-list" aria-labelledby="today-quest-list-title">
       <div className="today-quest-list__header">
@@ -317,19 +325,40 @@ export function TodayQuestList() {
       {executions.length === 0 ? (
         <EmptyState className="today-quest-list__state" icon={<ClipboardCheck aria-hidden="true" size={24} />} message="오늘 수행할 Quest가 없습니다." />
       ) : (
-        <ul className="today-quest-list__items">
-          {executions.map((execution) => (
-            <QuestExecutionCard
-              key={execution.questExecutionId}
-              execution={execution}
-              isPending={isPending(execution.questExecutionId)}
-              error={getError(execution.questExecutionId)}
-              onComplete={(request) => complete(execution.questExecutionId, request)}
-              onSkip={() => skip(execution.questExecutionId)}
-              onClearError={() => clearError(execution.questExecutionId)}
-            />
-          ))}
-        </ul>
+        <div className="today-quest-list__workspace">
+          <aside className="today-quest-list__list-panel" aria-label="오늘의 Quest 목록">
+            <div className="today-quest-list__list-toolbar">
+              <strong>오늘의 Quest 목록</strong>
+              <span>{executions.length}개</span>
+            </div>
+            <div className="today-quest-list__items">
+              {executions.map((execution) => (
+                <button
+                  key={execution.questExecutionId}
+                  type="button"
+                  className={`today-quest-list__item${selectedExecutionId === execution.questExecutionId ? ' is-selected' : ''}`}
+                  onClick={() => setSelectedExecutionId(execution.questExecutionId)}
+                >
+                  <span className="today-quest-list__item-title">{execution.questTitleSnapshot}</span>
+                  <span className="today-quest-list__item-meta">{questTypeLabels[execution.questTypeSnapshot]} · {formatProgress(execution) ?? '목표 없음'}</span>
+                  <span className={`today-quest-list__status today-quest-list__status--${execution.status.toLowerCase()}`}>{statusLabels[execution.status]}</span>
+                </button>
+              ))}
+            </div>
+          </aside>
+          <div className="today-quest-list__detail-panel">
+            {selectedExecution !== null && (
+              <QuestExecutionCard
+                execution={selectedExecution}
+                isPending={isPending(selectedExecution.questExecutionId)}
+                error={getError(selectedExecution.questExecutionId)}
+                onComplete={(request) => complete(selectedExecution.questExecutionId, request)}
+                onSkip={() => skip(selectedExecution.questExecutionId)}
+                onClearError={() => clearError(selectedExecution.questExecutionId)}
+              />
+            )}
+          </div>
+        </div>
       )}
     </section>
   )

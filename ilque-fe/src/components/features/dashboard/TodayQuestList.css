@@ -35,10 +35,82 @@
 .today-quest-list__items {
   display: grid;
   gap: var(--space-3);
-  padding: 0;
-  margin: 0;
-  list-style: none;
+  max-height: 540px;
+  overflow-y: auto;
 }
+
+.today-quest-list__workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.7fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.today-quest-list__list-panel,
+.today-quest-list__detail-panel {
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.today-quest-list__list-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.today-quest-list__list-toolbar span {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.today-quest-list__item {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--color-text);
+  text-align: left;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.today-quest-list__item:hover,
+.today-quest-list__item.is-selected {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-border);
+}
+
+.today-quest-list__item-title {
+  color: var(--color-text-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.today-quest-list__item-meta {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+.today-quest-list__status {
+  width: fit-content;
+  padding: 3px 7px;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.today-quest-list__status--completed { color: var(--color-success); border-color: rgba(91, 214, 160, 0.5); }
+.today-quest-list__status--in_progress { color: var(--color-accent-strong); border-color: var(--color-accent-border); }
+.today-quest-list__status--missed { color: var(--color-danger); border-color: rgba(241, 127, 147, 0.5); }
+.today-quest-list__status--rest_day,
+.today-quest-list__status--skipped { color: var(--color-warning); border-color: rgba(242, 200, 107, 0.5); }
 
 .today-quest-card {
   display: grid;
@@ -263,4 +335,9 @@
     flex-direction: column;
     gap: var(--space-2);
   }
+}
+
+@media (max-width: 760px) {
+  .today-quest-list__workspace { grid-template-columns: 1fr; }
+  .today-quest-list__items { max-height: 280px; }
 }

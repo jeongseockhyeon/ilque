@@ -6,7 +6,7 @@ import { CalendarEventsPage } from '../calendar/CalendarEventsPage'
 import { HistoryPage } from '../history/HistoryPage'
 import { StatisticsPage } from '../statistics/StatisticsPage'
 import { ResetPolicyPage } from '../resetPolicy/ResetPolicyPage'
-import { QuestCreatePage } from '../quest/QuestCreatePage'
+import { QuestManagementPage } from '../quest/QuestManagementPage'
 
 import './DashboardPlaceholder.css'
 
@@ -34,7 +34,7 @@ export function DashboardPlaceholder({ activePage }: DashboardPlaceholderProps) 
   }
 
   if (activePage.key === 'game') {
-    return <QuestCreatePage />
+    return <QuestManagementPage />
   }
 
   if (activePage.key !== 'today') {
