@@ -1,21 +1,42 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { QuestRequest, QuestResponse } from '../api/types';
-import { createQuest, questReferencesQueryKey, questsQueryKey } from '../services/questService';
+import type { QuestPatchRequest, QuestRequest, QuestResponse } from '../api/types';
+import {
+  createQuest,
+  questDetailQueryKey,
+  questReferencesQueryKey,
+  questsQueryKey,
+  updateQuest,
+} from '../services/questService';
 import { todayQueryKey } from '../services/todayService';
 
 export function useQuestMutation() {
   const queryClient = useQueryClient();
 
+  const invalidateQuestQueries = async (questId?: number) => {
+    const queries = [
+      queryClient.invalidateQueries({ queryKey: questsQueryKey }),
+      queryClient.invalidateQueries({ queryKey: questReferencesQueryKey }),
+      queryClient.invalidateQueries({ queryKey: todayQueryKey }),
+    ];
+    if (questId !== undefined) {
+      queries.push(queryClient.invalidateQueries({ queryKey: questDetailQueryKey(questId) }));
+    }
+    await Promise.all(queries);
+  };
+
   const create = useMutation<QuestResponse, Error, QuestRequest>({
     mutationFn: createQuest,
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: questsQueryKey }),
-        queryClient.invalidateQueries({ queryKey: questReferencesQueryKey }),
-        queryClient.invalidateQueries({ queryKey: todayQueryKey }),
-      ]);
-    },
+    onSuccess: () => invalidateQuestQueries(),
   });
 
-  return { create };
+  const update = useMutation<
+    QuestResponse,
+    Error,
+    { questId: number; request: QuestPatchRequest }
+  >({
+    mutationFn: ({ questId, request }) => updateQuest(questId, request),
+    onSuccess: (_response, variables) => invalidateQuestQueries(variables.questId),
+  });
+
+  return { create, update };
 }
