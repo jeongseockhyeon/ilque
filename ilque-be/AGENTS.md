@@ -238,22 +238,15 @@ ResetPolicy는 다음과 같은 정책을 표현할 수 있습니다.
 - `name`은 `null`, 빈 문자열, 공백만 있는 값을 허용하지 않습니다.
 - `resetType`은 `DAILY`, `WEEKLY`, `CUSTOM`만 허용합니다.
 - `active`는 정책 활성 여부를 나타냅니다.
-- 현재 엔티티에는 `interval`과 `intervalUnit`이 아직 없으므로, CUSTOM 구현 시 기존 구조와 스키마 변경 영향을 먼저 확인한 뒤 추가합니다. 이번 작업에서는 Java 코드를 변경하지 않습니다.
+- `interval`과 `intervalUnit`은 현재 Entity에 구현되어 있습니다. 필드나 스키마를 변경할 때는 기존 구현과 데이터 영향부터 확인합니다.
 
-현재 ResetPolicy DTO, Service, Repository, 경계 계산 컴포넌트 및 ResetPolicy
-테스트는 구현되어 있지 않습니다. 따라서 아래 기준은 구현 전 계약이며,
-구현 완료를 의미하지 않습니다.
+ResetPolicy DTO, Service, Repository, Validator, 경계 계산 컴포넌트 및 해당 단위/API 테스트가 구현되어 있습니다. 아래 규칙은 현재 구현을 유지하고 확장하기 위한 기준입니다.
 
-`lastProcessedResetAt`은 여러 Quest가 공유하는 ResetPolicy의 필드가
-아닙니다. Quest별로 처리된 경계를 나타내는 `Instant` 상태이며, 아직 처리한
-경계가 없으면 `null`입니다. Quest 도메인이 없는 현재 단계에서는
-ResetPolicy 엔티티에 이 필드를 추가하지 않습니다. 향후 Quest 자체 또는
-별도 Quest별 Reset 처리 상태에 저장할 위치를 결정해야 하며, 같은 정책을
-참조하는 Quest 사이에서 하나의 값을 공유하지 않아야 합니다.
+`lastProcessedResetAt`은 Quest Entity에 저장된 Quest별 `Instant` 상태입니다. 같은 정책을 참조하는 Quest 사이에서 공유하지 않습니다. `ExecutionService.ensureCurrentExecution`은 누락 기간을 처리한 뒤 해당 Quest의 현재 기간 경계를 기록합니다.
 
-또한 현재 공통 `Base`의 생성 시각은 `LocalDateTime`입니다. 경계 계산의
-생성 시각은 정책 시간대 변환이 가능한 원본 `Instant`를 사용해야 하므로,
-Quest 구현 시 생성 시각의 저장 타입과 변환 규칙을 별도로 정합화해야 합니다.
+공통 `Base.createdAt`은 현재 `Instant`이므로 ResetBoundaryCalculator에 정책 시간대로 변환 가능한 Quest 생성 시각을 전달할 수 있습니다.
+
+현재 `ResetBoundaryCalculator.calculateCurrentPeriod`는 DAILY/WEEKLY ResetPolicy를 처리하고 CUSTOM ResetPolicy는 거부합니다. CUSTOM의 첫 경계와 다음 경계 계산기는 존재하지만, 이를 현재 QuestExecution 기간 계산에 연결하는 작업은 남아 있습니다. Quest의 `RecurrenceType.CUSTOM` 선택 요일 동작과 ResetPolicy의 `ResetType.CUSTOM` 간격 동작을 구분합니다.
 
 #### ResetPolicy 입력 및 도메인 검증 책임
 
@@ -263,12 +256,12 @@ Quest 구현 시 생성 시각의 저장 타입과 변환 규칙을 별도로 �
 
 - 필수값 누락, 명시적 `null`, 공백 문자열, 정수 범위, enum 값을 검증합니다.
 - 필수 필드의 명시적 `null`은 누락과 동일하게 허용하지 않습니다.
-- `resetTime`을 생략하면 `00:00`으로 정규화합니다. 명시적 `null`을 생략과 동일하게 취급할지는 현재 DTO/API 계약이 없으므로 구현 전에 결정하며, 별도 합의가 없으면 명시적 `null`은 검증 오류로 처리합니다.
+- 생성 요청에서 `resetTime`을 생략하면 `00:00`으로 정규화합니다. PATCH에서는 제공 여부를 구분하며 명시적 `null`은 검증 오류로 처리합니다.
 - `timezone`은 `ZoneId.of(...)`로 검증하고, 잘못된 식별자는 요청 오류로 거부합니다.
 - `DAILY` 또는 `WEEKLY` 요청에 `interval` 또는 `intervalUnit`이 전달되면 거부합니다. 프런트엔드는 사용하지 않는 필드를 요청 데이터에서 제거합니다.
 - `CUSTOM` 요청은 `interval >= 1`인 정수와 `intervalUnit`을 모두 요구하며, `intervalUnit`은 `DAY` 또는 `WEEK`만 허용합니다.
 - `WEEKLY` 요청은 `weekStartDay`를 요구합니다. `CUSTOM + WEEK`도 `weekStartDay`를 요구하고, `CUSTOM + DAY`에서는 사용하지 않습니다.
-- `CUSTOM + DAY`에서 사용하지 않는 `weekStartDay`를 명시적으로 거부할지는 현재 API 규칙이 없으므로 미확정 사항입니다. 구현 전 API 계약에서 결정하며, 프런트엔드는 해당 필드를 보내지 않습니다.
+- 현재 API는 `DAILY` 및 `CUSTOM + DAY` 요청에서 `weekStartDay`를 보내면 거부합니다. 프런트엔드는 해당 필드를 보내지 않습니다.
 
 **도메인 불변식**
 
@@ -283,7 +276,7 @@ Quest 구현 시 생성 시각의 저장 타입과 변환 규칙을 별도로 �
 - 사용 중인 정책의 초기화 규칙은 직접 변경하지 않습니다. 규칙 변경은 새 정책 생성과 대상 Quest 재할당으로 처리합니다.
 - 데이터 변경 메서드는 Service 계층의 `@Transactional`을 기본으로 사용합니다.
 - 사용자 확인을 기다리는 동안 트랜잭션을 유지하지 않습니다. 확인 후 최종 변경 요청에서 활성 상태, 사용 관계 등 조건을 다시 조회·검증합니다.
-- Quest 연동 전에는 활성 Quest 참조 여부 검증, 재할당, 상태 초기화 및 처리 경계 기록을 구현하지 않고 향후 연동 조건으로만 유지합니다.
+- 현재 Service는 참조 중인 정책 규칙 변경과 활성 Quest가 참조 중인 정책의 비활성화를 검증합니다. Quest 수정 경로는 정책 재할당을 지원하지만, 재할당 전 사용자 확인 및 현재 Execution/`lastProcessedResetAt` 전환 정책은 별도 제품 기준과 검증이 필요합니다.
 
 #### Reset 경계 계산 컴포넌트
 
@@ -310,7 +303,7 @@ Quest 구현 시 생성 시각의 저장 타입과 변환 규칙을 별도로 �
 - 정책 이름 변경은 허용합니다.
 - 사용 중인 정책의 `resetType`, `resetTime`, `timezone`, `weekStartDay`, `interval`, `intervalUnit` 변경은 금지합니다. 새 정책 생성 및 Quest 재할당을 사용합니다.
 - 비활성 정책은 신규 할당 대상으로 사용할 수 없습니다.
-- 활성 Quest가 참조하는 정책을 비활성화하려면 다른 활성 정책으로 재할당하거나 Quest를 비활성화하는 등의 선행 조건을 검증해야 합니다. Quest 미구현 상태에서는 이 조건을 구현하지 않습니다.
+- 활성 Quest가 참조하는 정책의 비활성화는 Service에서 차단합니다. 비활성화가 필요하면 활성 Quest의 정책 재할당 또는 Quest 비활성화를 먼저 처리해야 합니다.
 - 변경 작업은 짧은 `@Transactional` 경계에서 처리하고, 트랜잭션 안에서 사용자 확인을 기다리지 않습니다.
 - 향후 재할당에서는 정책 참조 변경, 필요한 Quest 상태 초기화, Quest별 처리 경계 기록을 하나의 원자적 변경으로 처리해야 합니다. 사용자가 취소하면 기존 참조와 상태를 유지합니다.
 - MVP는 단일 사용자 로컬 데스크톱 앱을 전제로 하며, 분산 락 등 별도 인프라를 추가하지 않습니다.
@@ -834,15 +827,14 @@ ResetPolicy 계산 테스트는 시스템 시계나 서버 로컬 시간에 의�
 구분하고, 날짜·주 간격이 고정된 24시간·168시간 덧셈으로 대체되지 않았는지도
 검증합니다.
 
-Quest 도메인이 구현되지 않은 현재 단계에서는 다음을 완료 조건으로 요구하지
-않습니다.
+Quest 및 ResetPolicy 기본 연동은 구현되어 있습니다. 다만 현재 테스트 트리에는 Quest/Execution 서비스 전용 테스트가 없으므로 다음의 통합 검증은 별도 보완이 필요합니다.
 
-- Quest 상태 초기화 통합 테스트
-- Quest와 ResetPolicy 정책 재할당 통합 테스트
-- 앱 재시작 후 Quest 상태 복구 통합 테스트
-- Quest별 `lastProcessedResetAt` 저장·갱신 테스트
+- CUSTOM ResetPolicy의 현재 기간 계산과 QuestExecution 생성
+- 정책 재할당 후 기존 Execution 및 Quest별 `lastProcessedResetAt` 처리
+- `ensureCurrentExecution`의 누락 기간 복구와 최근 7개 상세 MISSED/오래된 건수 집계
+- 앱 시작 시 전체 Quest를 선제 복구해야 하는지 확정하고 해당 진입 경로를 검증
 
-위 항목은 Quest 도메인 구현 이후 별도 이슈와 테스트 범위로 진행합니다.
+위 항목은 Quest 도메인 미구현이 아니라 현재 남은 경계·통합 검증 범위입니다.
 
 코드 변경 후 최소한 관련 테스트를 실행하고, 가능하면 다음을 확인합니다.
 

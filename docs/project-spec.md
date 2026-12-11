@@ -6,18 +6,16 @@
 
 이 문서는 ilque의 기획, 도메인, 핵심 비즈니스 규칙, 기능 범위 및 기술 방향을 개발 과정에서 참고하기 위한 프로젝트 기준 문서입니다. 본 문서는 설계의 Source of Truth이며, 구현 상세는 본 문서의 설계 결정을 변경하지 않습니다.
 
-세부 구현 규칙은 각 `agent.md`를 따릅니다.
+세부 구현 규칙은 루트 [`AGENTS.md`](../AGENTS.md)와 백엔드·프론트엔드의 각 `AGENTS.md`를 따릅니다. 역할별 협업 기준은 루트의 `PM.md`, `DEV.md`, `QA.md`, `DEVOPS.md`, `TASKS.md`를 참고합니다.
 
-루트 공통 지침 문서의 실제 파일명은 `agent.md`이며, 백엔드 세부 지침
-문서는 `ilque-be/agent.md`입니다. 도메인 식별자 필드는 해당 도메인의
-lower camel case 이름에 `Id`를 붙인 `{domain}Id` 형식을 사용합니다.
+루트 공통 지침은 `AGENTS.md`, 백엔드 세부 지침은 `ilque-be/AGENTS.md`, 프론트엔드 세부 지침은 `ilque-fe/AGENTS.md`입니다. 도메인 식별자 필드는 해당 도메인의 lower camel case 이름에 `Id`를 붙인 `{domain}Id` 형식을 사용합니다.
 예: `userId`, `categoryId`, `resetPolicyId`, `questId`.
 
 ```text
 project-spec.md
 = 무엇을 만들고 어떤 규칙으로 동작해야 하는가
 
-agent.md
+AGENTS.md
 = AI가 위 요구사항을 어떤 개발 규칙으로 구현해야 하는가
 ```
 
@@ -177,22 +175,15 @@ ResetPolicy의 초기화 유형은 서로 다른 개념이며, 두 책임은 서
 | interval | 1 이상의 정수 | `CUSTOM`에서 필수인 간격입니다. `DAILY` 및 `WEEKLY`에는 사용하지 않습니다. |
 | intervalUnit | `DAY` / `WEEK` | `CUSTOM`에서 필수인 간격 단위입니다. |
 
-현재 문서에서 위 필드의 저장 자료형이 기존 프로젝트 규칙과 충돌하는
-지점은 확인되지 않았습니다. 실제 Entity/DTO의 자료형 매핑은 구현 시
-`ilque-be/agent.md`와 기존 코드 규칙을 함께 확인합니다.
+현재 백엔드에는 ResetPolicy Entity, DTO, Service, Repository, Validator 및 경계 계산기가 구현되어 있습니다. 실제 Entity/DTO의 자료형 매핑은 `ilque-be/AGENTS.md`와 기존 코드에 맞춥니다.
 
 ### Quest별 Reset 처리 상태
 
-`lastProcessedResetAt`은 초기화 경계를 `Instant`로 기록하는 값입니다. 아직
-처리한 경계가 없으면 `null`입니다. 이 값은 정책 전체의 전역 상태가 아니라
-정책을 참조하는 **Quest별 처리 상태**로 해석해야 합니다. 같은 ResetPolicy를
-사용하는 Quest라도 생성 시각, 현재 주기, 처리 성공 시점이 다를 수 있기
-때문입니다.
+`lastProcessedResetAt`은 초기화 경계를 `Instant`로 기록하는 Quest별 상태이며, Quest Entity에 구현되어 있습니다. 아직 처리한 경계가 없으면 `null`입니다. ResetPolicy 자체의 전역 상태로 두지 않습니다.
 
-따라서 `lastProcessedResetAt`을 ResetPolicy 자체의 단일 필드로 두어 Quest별
-상태를 덮어쓰지 않습니다. Quest 또는 별도의 Quest별 Reset 처리 상태로
-저장하는 구체 모델은 Quest 도메인 구현 시 확정하며, 현재 단계에서는 이를
-요구사항으로만 정의합니다.
+`ExecutionService.ensureCurrentExecution`은 Quest별 처리 경계를 확인하고, 누락 기간 복구를 처리한 뒤 현재 기간 경계를 `lastProcessedResetAt`에 기록합니다. 같은 ResetPolicy를 사용하는 Quest 간에 이 상태를 공유하지 않습니다.
+
+현재 구현 범위에는 중요한 제약이 있습니다. `ResetBoundaryCalculator`는 DAILY/WEEKLY 정책의 현재 기간을 계산하지만, CUSTOM 정책의 첫 경계와 다음 경계 계산을 제공하더라도 `calculateCurrentPeriod`는 CUSTOM ResetPolicy를 거부합니다. 따라서 CUSTOM ResetPolicy로 현재 QuestExecution 기간을 생성하는 흐름은 아직 지원되지 않습니다. Quest의 `RecurrenceType.CUSTOM`(선택 요일 반복)과 ResetPolicy의 `ResetType.CUSTOM`(N일/N주 간격)은 별개이며 혼동하지 않습니다.
 
 ### ResetType별 규칙
 
@@ -213,7 +204,7 @@ ResetPolicy의 초기화 유형은 서로 다른 개념이며, 두 책임은 서
 - `CUSTOM + WEEK`의 최초 경계는 Quest 최초 생성 `Instant`를 정책 `timezone`의 현지 날짜(`creationDate`)로 변환하고, `weekStartDay`를 기준으로 해당 주의 시작일(`weekStartDate`)을 구한 뒤 `weekStartDate.plusWeeks(interval)`의 날짜에 `resetTime`을 적용해 계산합니다.
 - `CUSTOM` 최초 경계에는 최소 주기를 보장하기 위한 추가 조정을 적용하지 않습니다. 따라서 최초 경계까지의 실제 경과 시간이 하루 또는 일주일보다 짧을 수 있습니다.
 - `CUSTOM + DAY`와 `CUSTOM + WEEK`의 이후 경계는 각각 최초 경계에서 같은 달력 일·주 간격으로 계산합니다.
-- 위 생성 시각은 ResetPolicy 생성 시각이 아니라 해당 정책을 참조하는 Quest의 최초 생성 `Instant`입니다. Quest 도메인 구현 전에는 이 계산을 실행하지 않습니다.
+- 위 생성 시각은 ResetPolicy 생성 시각이 아니라 해당 정책을 참조하는 Quest의 최초 생성 `Instant`입니다. Entity와 경계 계산은 구현되어 있지만, CUSTOM ResetPolicy의 현재 기간·Execution 연동은 아직 지원되지 않습니다.
 - `DAILY` 및 `WEEKLY`는 각 규칙에 맞는 경계를 계산하되, 최초 경계로 Quest 생성 시점 이전의 경계를 잘못 선택하지 않습니다. 최초 경계는 생성 시각 이후(경계 시각과 동일한 경우 포함)의 첫 적합 경계로 정합니다.
 - DST로 존재하지 않는 현지 시각은 DST 간격만큼 앞으로 이동합니다.
 - DST로 중복되는 현지 시각은 더 이른 오프셋에 해당하는 첫 번째 시각을 선택합니다.
@@ -240,10 +231,12 @@ Reset은 Quest 상태를 초기화하는 작업이 아닙니다. 앱 실행 또�
 - 사용 중인 정책의 초기화 규칙(`resetType`, `resetTime`, `timezone`, `weekStartDay`, `interval`, `intervalUnit`)은 직접 변경하지 않습니다. 규칙 변경이 필요하면 새 정책을 생성하고 대상 Quest를 재할당합니다.
 - 정책의 활성 여부를 변경할 때는 해당 정책을 사용하는 Quest와의 관계를 검증합니다.
 - 비활성 정책은 신규 Quest 할당에 사용할 수 없습니다.
-- 활성 Quest가 참조하는 정책을 비활성화하려면 해당 Quest를 다른 활성 정책으로 재할당하거나 Quest를 비활성화하는 등의 선행 조치가 필요합니다.
-- Quest 도메인이 구현되기 전에는 위 규칙을 요구사항으로만 기록하며, Quest 연동 로직은 구현하지 않습니다.
+- 현재 Service는 Quest가 참조 중인 ResetPolicy의 경계 규칙 변경을 거부하고, 활성 Quest가 참조 중인 정책의 비활성화를 거부합니다.
+- Quest 수정 경로에서 ResetPolicy 참조를 변경할 수 있습니다. 다만 재할당 시 `lastProcessedResetAt` 및 진행 중 Execution의 처리 방식과 사용자 확인 흐름은 명세대로 완결되었는지 확인이 필요합니다.
 
-### 정책 재할당(향후 Quest 연동 요구사항)
+### 정책 재할당 및 수행 이력
+
+Quest의 ResetPolicy 참조 변경 경로는 존재합니다. 현재 구현은 Quest 정의를 갱신하지만, 사용자 확인, 기존 처리 경계 및 현재 Execution과 이력의 전환 정책을 명세의 완료 기준으로 모두 보장하는 것으로 간주하지 않습니다. 다음 동작을 확정하고 테스트해야 합니다.
 
 Quest를 다른 ResetPolicy로 재할당할 때는 다음을 요구합니다.
 
@@ -256,16 +249,20 @@ Quest를 다른 ResetPolicy로 재할당할 때는 다음을 요구합니다.
 7. 정책 참조 변경, 필요한 상태 초기화 및 `lastProcessedResetAt` 기록을 원자적으로 반영합니다.
 8. 사용자가 취소하면 기존 정책 참조와 상태를 유지합니다.
 
-현재 단계에서는 이 내용을 향후 Quest 연동 요구사항으로만 기록합니다.
+재할당 UI와 상태 전환의 제품 동작은 구현 및 테스트 증거를 확인하기 전까지 완료된 것으로 취급하지 않습니다.
 
-### 앱 재시작과 누락된 초기화(향후 Quest 연동 요구사항)
+### 앱 재시작과 누락된 초기화
 
-- 앱 시작 시 지난 모든 초기화 경계를 순차 재생하지 않고, 현재 시점에 적용되어야 하는 최신 경계를 계산해 현재 주기 상태를 복구합니다.
-- 앱 실행 중에도 경계 도달을 처리할 수 있어야 합니다.
+현재 `ExecutionService.ensureCurrentExecution`은 현재 Execution 조회·생성 시 누락 기간 복구를 수행합니다. 각 Quest에서 최신 경계보다 뒤처진 기간을 찾고, 오래된 누락분은 집계하며 최근 최대 7개만 개별 `MISSED` Execution으로 저장합니다. 처리 경계는 Quest별 `lastProcessedResetAt`에 기록됩니다.
+
+현재 확인된 동작은 필요한 시점에 호출되는 복구입니다. 앱 시작 시 모든 Quest를 선제적으로 순회하는 동작은 확인되지 않았으며 별도 요구사항으로 취급합니다.
+
+- 앱 재시작 또는 조회 시 누락 기간을 처리하고 현재 주기 상태를 복구합니다.
+- 앱이 열린 상태에서 새 경계에 도달한 경우 현재 Execution을 보장하는 진입점이 호출되는지 확인합니다.
 - Quest별 `lastProcessedResetAt`과 현재 적용해야 하는 경계를 비교합니다.
 - Quest 상태 변경과 처리 경계 기록은 하나의 트랜잭션으로 처리합니다.
 - 주기별 이력 저장은 MVP 필수 범위에 추가하지 않습니다.
-- Quest 구현이 완료되기 전에는 실제 복구 로직을 구현하지 않습니다.
+- CUSTOM ResetPolicy의 현재 기간 처리와 전체 Quest를 대상으로 하는 시작 시 복구 동작은 별도 구현·검증 대상으로 남습니다.
 
 ### 검증 기준
 
@@ -278,18 +275,13 @@ ResetPolicy 구현 시 최소한 다음을 검증할 수 있어야 합니다.
 - `CUSTOM + WEEK`의 일요일 및 주 시작일 이후 생성 시각, `interval=1` 및 `interval > 1`의 주 시작일 정렬을 검증합니다.
 - 동일한 생성 `Instant`를 서로 다른 `timezone`에 적용했을 때 현지 날짜에 따라 최초 경계가 달라질 수 있음을 검증합니다.
 - `resetTime` 기본값 `00:00`, `timezone`, `weekStartDay`, DST의 존재하지 않거나 중복되는 현지 시각 처리를 검증합니다.
-- Quest별 처리 상태, 정책 재할당, 상태 초기화 및 앱 재시작 복구의 통합 검증은 Quest 도메인 구현 이후로 보류합니다. 현재 ResetPolicy 단독 구현의 완료 기준에는 포함하지 않습니다.
+- ResetPolicy 단위 테스트는 구현되어 있습니다. QuestExecution 연동, CUSTOM ResetPolicy의 현재 기간 처리, 정책 재할당 시 상태/이력 처리 및 앱 시작 시 전체 복구를 다루는 통합 테스트는 별도 범위로 확인합니다.
 
 ### 장기 미접속
 
 앱이 장기간 종료되어 있었던 경우 개별 MISSED Execution은 최대 7개 기간까지만 생성합니다. 그보다 오래된 미수행분은 `UserStatisticsSummary.longTermMissedCount`에 요약하여 대량의 레코드 생성과 SQLite 쓰기 폭증을 방지합니다.
 
-다만 이번 ResetPolicy 확정 요구사항은 앱 시작 시 지난 모든 초기화 경계를
-순차 재생하지 않고 현재 적용해야 하는 최신 경계로 복구하도록 요구합니다.
-따라서 위의 최대 7개 `MISSED` 생성 규칙을 최신 경계 복구와 어떤 순서로
-결합할지는 Quest 도메인 연동 시 추가 확정이 필요합니다. 현재 문서에서는
-두 요구사항을 모두 보존하며, Quest 구현 전에는 어느 쪽도 구현 완료 기준으로
-간주하지 않습니다.
+현재 구현은 누락 기간을 경계별로 순회해 오래된 건수를 요약하고 최근 최대 7개 `MISSED` 기록을 저장합니다. 따라서 레코드 생성은 제한하지만 장기 미접속 기간에 비례해 경계를 순회합니다. 더 긴 공백에서의 성능 기준이나 앱 시작 시 전체 Quest 복구 요구가 생기면 별도 최적화·검증 기준을 정합니다.
 
 ## 8. EXP 및 Level
 
@@ -755,4 +747,4 @@ Foundation
 → Electron Tray / Notification
 ```
 
-각 단계의 구현 규칙과 작업 방식은 Root / Frontend / Backend `agent.md`에서 정의합니다.
+각 단계의 공통 규칙은 루트 `AGENTS.md`, 세부 구현 규칙은 `ilque-fe/AGENTS.md`와 `ilque-be/AGENTS.md`에서 정의합니다.

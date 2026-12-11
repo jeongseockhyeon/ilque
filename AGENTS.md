@@ -195,7 +195,7 @@ ResetPolicy 작업 시 다음 공통 원칙을 적용합니다.
 - `CUSTOM + WEEK`의 최초 경계는 Quest 최초 생성 `Instant`가 포함된 주의 `weekStartDay` 기준 시작일에 `interval`주를 더한 날짜의 `resetTime`으로 계산합니다.
 - CUSTOM 최초 경계에는 최소 주기 보정을 적용하지 않으며, DST의 비존재 현지 시각은 앞으로 이동하고 중복 현지 시각은 더 이른 실제 시점의 오프셋을 사용합니다.
 - Quest별 초기화 상태와 `lastProcessedResetAt`은 정책 자체가 공유하는 전역 상태와 혼동하지 않습니다.
-- 현재 Quest 도메인이 구현되지 않은 동안에는 ResetPolicy 자체의 모델, 입력 검증, 경계 계산 및 단위 테스트를 우선하며, Quest 연동은 후속 요구사항으로 분리합니다.
+- ResetPolicy와 QuestExecution 연동은 일부 구현되어 있습니다. `ExecutionService`가 Quest별 `lastProcessedResetAt`을 사용해 현재 Execution을 보장하고 누락 기간을 복구합니다. 다만 `ResetBoundaryCalculator.calculateCurrentPeriod`는 CUSTOM ResetPolicy를 지원하지 않으므로, `ResetType.CUSTOM`의 실제 Execution 기간 연동은 미완료입니다. `RecurrenceType.CUSTOM`과 혼동하지 말고 상세 범위는 `ilque-be/AGENTS.md` 및 `docs/project-spec.md`를 따릅니다.
 
 ### 3.6 Streak / Rest Day
 
@@ -615,26 +615,21 @@ MVP는 SQLite와 JPA/Hibernate로 스키마를 관리합니다. 초기 개발 �
 
 ### ResetPolicy 작업 범위 및 단계별 검증
 
-현재 Quest 도메인이 구현되지 않았으므로 ResetPolicy 작업의 현재 범위는
-다음으로 제한합니다.
+ResetPolicy와 Quest 도메인의 기본 연동은 구현되어 있습니다. 현재 구현과 남은 범위를 구분합니다.
 
-- ResetPolicy 자체의 모델 및 필드 정의
-- 입력값과 필드 조합 검증
-- DAILY/WEEKLY/CUSTOM 경계 계산 규칙
-- 시간대 및 DST 처리
-- ResetPolicy 자체의 단위 테스트
-- 관련 명세와 에이전트 지침의 정합성 확인
+- 구현됨: ResetPolicy 모델, `interval`/`intervalUnit`, 입력 검증, Service/API, DAILY/WEEKLY 및 CUSTOM 경계 계산기, 시간대·DST 단위 테스트
+- 구현됨: Quest별 `lastProcessedResetAt`, DAILY/WEEKLY 현재 기간에 대한 Execution 보장, 누락 기간 복구(최근 최대 7개 상세 기록과 오래된 건수 집계)
+- 미완료: CUSTOM ResetPolicy의 현재 기간 및 QuestExecution 생성 연동
+- 검증 공백: Quest/Execution 서비스 통합 테스트, 정책 재할당 시 현재 Execution·처리 경계의 일관성, 앱 시작 시 전체 Quest 선제 복구 여부
 
-다음 항목은 Quest 도메인 구현 이후의 후속 작업입니다.
+후속 구현과 검증에서는 다음을 다룹니다.
 
-- Quest 상태 초기화
-- Quest와 ResetPolicy 간 정책 재할당
-- Quest별 마지막 처리 경계의 실제 저장 및 갱신
-- 앱 재시작 시 Quest 상태 복구
-- Quest와 ResetPolicy 간 통합 테스트
+- CUSTOM ResetPolicy의 실제 Execution 기간 처리
+- 정책 재할당 시 사용자 확인, 과거 기록 보존, 현재 상태 및 `lastProcessedResetAt` 처리 규칙
+- 앱 시작 시 모든 Quest를 선제적으로 복구해야 하는지 제품 요구사항 확인
+- 위 경로에 대한 서비스 통합 및 회귀 테스트
 
-후속 요구사항은 명세에서 삭제하지 않되, 현재 구현 완료 조건과 분리해서
-기록합니다. 테스트를 실행하지 않았다면 실행한 것처럼 보고하지 않습니다.
+미완료 항목을 완료로 문서화하지 않습니다. 테스트를 실행하지 않았다면 실행한 것처럼 보고하지 않습니다.
 
 ### 금지되는 구현
 
