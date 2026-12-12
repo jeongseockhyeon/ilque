@@ -5,6 +5,7 @@ import { ErrorState, EmptyState, LoadingState } from '../../common/DataState';
 import { useQuestMutation } from '../../../hooks/useQuestMutation';
 import { useQuestQuery } from '../../../hooks/useQuestQuery';
 import { useQuestsQuery } from '../../../hooks/useQuestsQuery';
+import { useCategoriesQuery } from '../../../hooks/useCalendarManagementQuery';
 import { QuestEditForm } from './QuestEditForm';
 import { toQuestFormErrors } from './questCreateRequest';
 import { QuestCreateModal } from './QuestCreateModal';
@@ -12,6 +13,7 @@ import { QuestCreateModal } from './QuestCreateModal';
 import './QuestManagementPage.css';
 
 type QuestFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+type CategoryFilter = 'ALL' | 'UNCATEGORIZED' | `CATEGORY:${number}`;
 
 const questTypeLabels = { CHECK: '체크형', TIME_BASED: '시간형' } as const;
 const recurrenceLabels = { ONCE: '한 번', DAILY: '매일', WEEKLY: '매주', CUSTOM: '요일 지정' } as const;
@@ -30,14 +32,21 @@ function errorMessage(error: unknown, fallback: string): string {
 export function QuestManagementPage() {
   const questsQuery = useQuestsQuery();
   const [filter, setFilter] = useState<QuestFilter>('ALL');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
   const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const mutation = useQuestMutation();
+  const categoriesQuery = useCategoriesQuery();
   const selectedQuestQuery = useQuestQuery(selectedQuestId);
   const quests = questsQuery.data ?? [];
-  const filteredQuests = useMemo(() => quests.filter((quest) => filter === 'ALL' || (filter === 'ACTIVE' ? quest.active : !quest.active)), [filter, quests]);
+  const statusFilteredQuests = useMemo(() => quests.filter((quest) => filter === 'ALL' || (filter === 'ACTIVE' ? quest.active : !quest.active)), [filter, quests]);
+  const filteredQuests = useMemo(() => statusFilteredQuests.filter((quest) => {
+    if (categoryFilter === 'ALL') return true;
+    if (categoryFilter === 'UNCATEGORIZED') return quest.categoryId === null;
+    return quest.categoryId === Number(categoryFilter.slice('CATEGORY:'.length));
+  }), [categoryFilter, statusFilteredQuests]);
 
   useEffect(() => {
     setSelectedQuestId((current) => {
@@ -103,6 +112,22 @@ export function QuestManagementPage() {
                 </button>
               ))}
             </div>
+            <label className="quest-management-page__category-filter" htmlFor="quest-category-filter">
+              <span>Category</span>
+              <select
+                id="quest-category-filter"
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value as CategoryFilter)}
+                disabled={categoriesQuery.isLoading || categoriesQuery.isError}
+              >
+                <option value="ALL">전체 Category</option>
+                <option value="UNCATEGORIZED">미분류</option>
+                {(categoriesQuery.data ?? []).map((category) => (
+                  <option key={category.categoryId} value={`CATEGORY:${category.categoryId}`}>{category.name}</option>
+                ))}
+              </select>
+            </label>
+            {categoriesQuery.isError && <p className="quest-management-page__filter-error" role="alert">Category 목록을 불러오지 못했습니다. <button type="button" onClick={() => void categoriesQuery.refetch()}>다시 시도</button></p>}
             {filteredQuests.length === 0 ? <EmptyState compact message="해당 상태의 Quest가 없습니다." /> : (
               <div className="quest-management-page__items">
                 {filteredQuests.map((quest) => (

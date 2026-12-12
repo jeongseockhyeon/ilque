@@ -266,6 +266,14 @@ export function TodayQuestList() {
   const { data, error, isError, isLoading, isFetching, refetch } = useTodayQuery()
   const { isPending, getError, clearError, complete, skip } = useExecutionMutation()
   const [selectedExecutionId, setSelectedExecutionId] = useState<number | null>(null)
+  const executions = data?.executions ?? []
+
+  useEffect(() => {
+    setSelectedExecutionId((current) => {
+      if (current !== null && executions.some((execution) => execution.questExecutionId === current)) return current
+      return executions[0]?.questExecutionId ?? null
+    })
+  }, [executions])
 
   if (isLoading) {
     return (
@@ -294,15 +302,6 @@ export function TodayQuestList() {
       </section>
     )
   }
-
-  const executions = data?.executions ?? []
-
-  useEffect(() => {
-    setSelectedExecutionId((current) => {
-      if (current !== null && executions.some((execution) => execution.questExecutionId === current)) return current
-      return executions[0]?.questExecutionId ?? null
-    })
-  }, [executions])
 
   const selectedExecution = executions.find((execution) => execution.questExecutionId === selectedExecutionId) ?? null
 
