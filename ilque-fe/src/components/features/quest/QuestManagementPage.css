@@ -15,7 +15,12 @@
 .quest-management-page__category-filter select:disabled { cursor: not-allowed; opacity: .6; }
 .quest-management-page__filter-error { margin: calc(var(--space-4) * -1) 0 var(--space-4); color: var(--color-danger); font-size: 11px; line-height: 1.5; }
 .quest-management-page__filter-error button { padding: 0; color: inherit; background: transparent; text-decoration: underline; }
-.quest-management-page__items { display: grid; gap: var(--space-2); max-height: 540px; overflow-y: auto; }
+.quest-management-page__groups { display: grid; gap: var(--space-4); max-height: 540px; overflow-y: auto; }
+.quest-management-page__group { display: grid; gap: var(--space-2); }
+.quest-management-page__group-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-bottom: var(--space-1); border-bottom: 1px solid var(--color-border); }
+.quest-management-page__group-header h3 { color: var(--color-text-strong); font-size: 12px; }
+.quest-management-page__group-header span { color: var(--color-text-muted); font-size: 11px; }
+.quest-management-page__items { display: grid; gap: var(--space-2); }
 .quest-management-page__item { display: grid; gap: 4px; width: 100%; padding: var(--space-3); color: var(--color-text); text-align: left; background: var(--color-surface-soft); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
 .quest-management-page__item:hover, .quest-management-page__item.is-selected { background: var(--color-accent-soft); border-color: var(--color-accent-border); }
 .quest-management-page__item-title { color: var(--color-text-strong); font-size: 13px; font-weight: 700; }
@@ -37,5 +42,5 @@
 .quest-management-page__back { display: inline-flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4); color: var(--color-text-muted); background: transparent; font-size: 13px; }
 .quest-management-page__back:hover { color: var(--color-text-strong); }
 .quest-management-page__detail-panel .quest-create-form { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); }
-@media (max-width: 760px) { .quest-management-page__workspace { grid-template-columns: 1fr; } .quest-management-page__items { max-height: 280px; } }
+@media (max-width: 760px) { .quest-management-page__workspace { grid-template-columns: 1fr; } .quest-management-page__groups { max-height: 280px; } }
 @media (max-width: 560px) { .quest-management-page__header { flex-direction: column; padding: var(--space-5); } .quest-management-page__header .quest-create-modal__open { width: 100%; justify-content: center; } .quest-management-page__facts { grid-template-columns: 1fr; } .quest-management-page__actions { flex-direction: column; } .quest-management-page__actions button { justify-content: center; } }
