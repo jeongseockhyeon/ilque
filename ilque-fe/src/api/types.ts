@@ -210,6 +210,11 @@ export interface QuestResponse {
   active: boolean;
 }
 
+export interface QuestDetailResponse extends QuestResponse {
+  category: CategoryResponse | null;
+  resetPolicy: ResetPolicyResponse | null;
+}
+
 export interface QuestRequest {
   title: string;
   description: string | null;
@@ -221,4 +226,19 @@ export interface QuestRequest {
   customDays?: WeekStartDay[];
   targetCount?: number;
   targetTimeMinutes?: number;
+}
+
+/** Quest 정의를 부분 수정하는 요청입니다. 명시된 필드만 서버에 반영됩니다. */
+export interface QuestPatchRequest {
+  title?: string | null;
+  description?: string | null;
+  questType?: QuestType;
+  recurrenceType?: RecurrenceType;
+  difficulty?: Difficulty;
+  categoryId?: number | null;
+  resetPolicyId?: number | null;
+  customDays?: WeekStartDay[] | null;
+  targetCount?: number | null;
+  targetTimeMinutes?: number | null;
+  active?: boolean;
 }
