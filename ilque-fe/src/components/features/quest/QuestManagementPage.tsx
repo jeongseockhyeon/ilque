@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Edit3, Power } from 'lucide-react';
 import type { QuestResponse } from '../../../api/types';
 import { ErrorState, EmptyState, LoadingState } from '../../common/DataState';
@@ -38,15 +38,14 @@ export function QuestManagementPage() {
   const questsQuery = useQuestsQuery();
   const [filter, setFilter] = useState<QuestFilter>('ALL');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
-  const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
+  const [selectedQuestIdState, setSelectedQuestIdState] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const mutation = useQuestMutation();
   const categoriesQuery = useCategoriesQuery();
   const resetPoliciesQuery = useResetPoliciesQuery();
-  const selectedQuestQuery = useQuestQuery(selectedQuestId);
-  const quests = questsQuery.data ?? [];
+  const quests = useMemo(() => questsQuery.data ?? [], [questsQuery.data]);
   const statusFilteredQuests = useMemo(() => quests.filter((quest) => filter === 'ALL' || (filter === 'ACTIVE' ? quest.active : !quest.active)), [filter, quests]);
   const filteredQuests = useMemo(() => statusFilteredQuests.filter((quest) => {
     if (categoryFilter === 'ALL') return true;
@@ -71,17 +70,10 @@ export function QuestManagementPage() {
     });
   }, [categoryNames, filteredQuests]);
 
-  useEffect(() => {
-    setSelectedQuestId((current) => {
-      if (current !== null && filteredQuests.some((quest) => quest.questId === current)) return current;
-      return filteredQuests[0]?.questId ?? null;
-    });
-  }, [quests, filteredQuests]);
-
-  useEffect(() => {
-    setIsEditing(false);
-    setIsDirty(false);
-  }, [selectedQuestId]);
+  const selectedQuestId = filteredQuests.some((quest) => quest.questId === selectedQuestIdState)
+    ? selectedQuestIdState
+    : filteredQuests[0]?.questId ?? null;
+  const selectedQuestQuery = useQuestQuery(selectedQuestId);
 
   const selectedQuest = selectedQuestQuery.data;
 
@@ -164,7 +156,7 @@ export function QuestManagementPage() {
                       </header>
                       <div className="quest-management-page__items">
                         {group.map((quest) => (
-                          <button key={quest.questId} type="button" className={`quest-management-page__item${selectedQuestId === quest.questId ? ' is-selected' : ''}`} onClick={() => { setShowSuccess(false); setSelectedQuestId(quest.questId); }}>
+                  <button key={quest.questId} type="button" className={`quest-management-page__item${selectedQuestId === quest.questId ? ' is-selected' : ''}`} onClick={() => { setShowSuccess(false); setIsEditing(false); setIsDirty(false); setSelectedQuestIdState(quest.questId); }}>
                             <span className="quest-management-page__item-title">{quest.title}</span>
                             <span className="quest-management-page__item-meta">{questSummary(quest)}</span>
                             <span className="quest-management-page__item-meta">ResetPolicy · {quest.resetPolicyId === null ? '사용하지 않음' : resetPolicyNames.get(quest.resetPolicyId) ?? `#${quest.resetPolicyId}`}</span>

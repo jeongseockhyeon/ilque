@@ -1,5 +1,5 @@
 import { Check, ClipboardCheck, Clock3, LoaderCircle, SkipForward, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { CompleteExecutionRequest, QuestExecutionResponse, QuestExecutionStatus, QuestType } from '../../../api/types'
 import { useExecutionMutation } from '../../../hooks/useExecutionMutation'
 import { QuestCreateModal } from '../quest/QuestCreateModal'
@@ -265,15 +265,11 @@ function QuestExecutionCard({
 export function TodayQuestList() {
   const { data, error, isError, isLoading, isFetching, refetch } = useTodayQuery()
   const { isPending, getError, clearError, complete, skip } = useExecutionMutation()
-  const [selectedExecutionId, setSelectedExecutionId] = useState<number | null>(null)
+  const [selectedExecutionIdState, setSelectedExecutionIdState] = useState<number | null>(null)
   const executions = data?.executions ?? []
-
-  useEffect(() => {
-    setSelectedExecutionId((current) => {
-      if (current !== null && executions.some((execution) => execution.questExecutionId === current)) return current
-      return executions[0]?.questExecutionId ?? null
-    })
-  }, [executions])
+  const selectedExecutionId = executions.some((execution) => execution.questExecutionId === selectedExecutionIdState)
+    ? selectedExecutionIdState
+    : executions[0]?.questExecutionId ?? null
 
   if (isLoading) {
     return (
@@ -336,7 +332,7 @@ export function TodayQuestList() {
                   key={execution.questExecutionId}
                   type="button"
                   className={`today-quest-list__item${selectedExecutionId === execution.questExecutionId ? ' is-selected' : ''}`}
-                  onClick={() => setSelectedExecutionId(execution.questExecutionId)}
+                  onClick={() => setSelectedExecutionIdState(execution.questExecutionId)}
                 >
                   <span className="today-quest-list__item-title">{execution.questTitleSnapshot}</span>
                   <span className="today-quest-list__item-meta">{questTypeLabels[execution.questTypeSnapshot]} · {formatProgress(execution) ?? '목표 없음'}</span>
