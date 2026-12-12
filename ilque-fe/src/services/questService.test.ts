@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_API_BASE_URL, setApiBaseUrl } from '../api/client';
 import type { QuestPatchRequest } from '../api/types';
-import { fetchQuest, updateQuest } from './questService';
+import { fetchQuest, fetchQuests, updateQuest } from './questService';
 
 const TIMESTAMP = '2026-10-06T14:00:00Z';
 
@@ -23,6 +23,27 @@ describe('Quest Service', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       `${DEFAULT_API_BASE_URL}/quests/36`,
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
+  it('활성·비활성 Quest 목록을 하나의 목록으로 합친다', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(successEnvelope([{ questId: 1, active: true }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(successEnvelope([{ questId: 2, active: false }]), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchQuests()).resolves.toEqual([
+      { questId: 1, active: true },
+      { questId: 2, active: false },
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${DEFAULT_API_BASE_URL}/quests`,
+      expect.objectContaining({ method: 'GET' }),
+    );
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${DEFAULT_API_BASE_URL}/quests/inactive`,
       expect.objectContaining({ method: 'GET' }),
     );
   });
