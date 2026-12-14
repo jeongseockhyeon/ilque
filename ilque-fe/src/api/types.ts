@@ -35,6 +35,7 @@ export type QuestExecutionStatus =
 export interface QuestExecutionResponse {
   questExecutionId: number;
   questId: number | null;
+  categoryId: number | null;
   originalQuestId: number;
   questTitleSnapshot: string;
   questTypeSnapshot: QuestType;

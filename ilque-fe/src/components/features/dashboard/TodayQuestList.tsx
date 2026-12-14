@@ -1,9 +1,10 @@
 import { Check, ClipboardCheck, Clock3, LoaderCircle, SkipForward, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { CompleteExecutionRequest, QuestExecutionResponse, QuestExecutionStatus, QuestType } from '../../../api/types'
 import { useExecutionMutation } from '../../../hooks/useExecutionMutation'
 import { QuestCreateModal } from '../quest/QuestCreateModal'
 import { useTodayQuery } from '../../../hooks/useTodayQuery'
+import { useCategoriesQuery } from '../../../hooks/useCalendarManagementQuery'
 import { EmptyState, ErrorState, LoadingState } from '../../common/DataState'
 
 import './TodayQuestList.css'
@@ -21,6 +22,8 @@ const questTypeLabels: Record<QuestType, string> = {
   CHECK: '횟수형',
   TIME_BASED: '시간형',
 }
+
+type CategoryFilter = 'ALL' | 'UNCATEGORIZED' | `CATEGORY:${number}`
 
 const dateTimeFormatter = new Intl.DateTimeFormat('ko-KR', {
   year: 'numeric',
@@ -265,7 +268,18 @@ function QuestExecutionCard({
 export function TodayQuestList() {
   const { data, error, isError, isLoading, isFetching, refetch } = useTodayQuery()
   const { isPending, getError, clearError, complete, skip } = useExecutionMutation()
-  const [selectedExecutionId, setSelectedExecutionId] = useState<number | null>(null)
+  const categoriesQuery = useCategoriesQuery()
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL')
+  const [selectedExecutionIdState, setSelectedExecutionIdState] = useState<number | null>(null)
+  const executions = useMemo(() => data?.executions ?? [], [data?.executions])
+  const filteredExecutions = useMemo(() => executions.filter((execution) => {
+    if (categoryFilter === 'ALL') return true
+    if (categoryFilter === 'UNCATEGORIZED') return execution.categoryId === null
+    return execution.categoryId === Number(categoryFilter.slice('CATEGORY:'.length))
+  }), [categoryFilter, executions])
+  const selectedExecutionId = filteredExecutions.some((execution) => execution.questExecutionId === selectedExecutionIdState)
+    ? selectedExecutionIdState
+    : filteredExecutions[0]?.questExecutionId ?? null
 
   if (isLoading) {
     return (
@@ -295,15 +309,6 @@ export function TodayQuestList() {
     )
   }
 
-  const executions = data?.executions ?? []
-
-  useEffect(() => {
-    setSelectedExecutionId((current) => {
-      if (current !== null && executions.some((execution) => execution.questExecutionId === current)) return current
-      return executions[0]?.questExecutionId ?? null
-    })
-  }, [executions])
-
   const selectedExecution = executions.find((execution) => execution.questExecutionId === selectedExecutionId) ?? null
 
   return (
@@ -314,15 +319,31 @@ export function TodayQuestList() {
           <h2 id="today-quest-list-title">오늘의 Quest</h2>
           <p>오늘 수행할 QuestExecution을 확인하세요.</p>
         </div>
+        <label className="today-quest-list__category-filter" htmlFor="today-quest-category-filter">
+          <span>Category</span>
+          <select
+            id="today-quest-category-filter"
+            value={categoryFilter}
+            onChange={(event) => setCategoryFilter(event.target.value as CategoryFilter)}
+            disabled={categoriesQuery.isLoading || categoriesQuery.isError}
+          >
+            <option value="ALL">전체 Category</option>
+            <option value="UNCATEGORIZED">미분류</option>
+            {(categoriesQuery.data ?? []).map((category) => (
+              <option key={category.categoryId} value={`CATEGORY:${category.categoryId}`}>{category.name}</option>
+            ))}
+          </select>
+        </label>
         <div className="today-quest-list__header-actions">
           <QuestCreateModal context="today" />
-          <span className="dashboard-placeholder__badge">{executions.length}개</span>
+          <span className="dashboard-placeholder__badge">{filteredExecutions.length}개</span>
         </div>
       </div>
 
       {isError && <ErrorState className="today-quest-list__inline-state" compact message={error instanceof Error ? error.message : 'Today 데이터를 갱신하지 못했습니다.'} onRetry={() => void refetch()} retrying={isFetching} />}
+      {categoriesQuery.isError && <ErrorState className="today-quest-list__inline-state" compact message="Category 목록을 불러오지 못했습니다." onRetry={() => void categoriesQuery.refetch()} retrying={categoriesQuery.isFetching} />}
       {isFetching && <LoadingState className="today-quest-list__inline-state" compact message="Quest 목록 갱신 중" />}
-      {executions.length === 0 ? (
+      {filteredExecutions.length === 0 ? (
         <EmptyState className="today-quest-list__state" icon={<ClipboardCheck aria-hidden="true" size={24} />} message="오늘 수행할 Quest가 없습니다." />
       ) : (
         <div className="today-quest-list__workspace">
@@ -332,12 +353,12 @@ export function TodayQuestList() {
               <span>{executions.length}개</span>
             </div>
             <div className="today-quest-list__items">
-              {executions.map((execution) => (
+              {filteredExecutions.map((execution) => (
                 <button
                   key={execution.questExecutionId}
                   type="button"
                   className={`today-quest-list__item${selectedExecutionId === execution.questExecutionId ? ' is-selected' : ''}`}
-                  onClick={() => setSelectedExecutionId(execution.questExecutionId)}
+                  onClick={() => setSelectedExecutionIdState(execution.questExecutionId)}
                 >
                   <span className="today-quest-list__item-title">{execution.questTitleSnapshot}</span>
                   <span className="today-quest-list__item-meta">{questTypeLabels[execution.questTypeSnapshot]} · {formatProgress(execution) ?? '목표 없음'}</span>

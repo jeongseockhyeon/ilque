@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ArrowLeft, CheckCircle2, Edit3, Power } from 'lucide-react';
 import type { QuestResponse } from '../../../api/types';
 import { ErrorState, EmptyState, LoadingState } from '../../common/DataState';
 import { useQuestMutation } from '../../../hooks/useQuestMutation';
 import { useQuestQuery } from '../../../hooks/useQuestQuery';
 import { useQuestsQuery } from '../../../hooks/useQuestsQuery';
+import { useCategoriesQuery } from '../../../hooks/useCalendarManagementQuery';
+import { useResetPoliciesQuery } from '../../../hooks/useResetPolicyQuery';
 import { QuestEditForm } from './QuestEditForm';
 import { toQuestFormErrors } from './questCreateRequest';
 import { QuestCreateModal } from './QuestCreateModal';
@@ -12,6 +14,7 @@ import { QuestCreateModal } from './QuestCreateModal';
 import './QuestManagementPage.css';
 
 type QuestFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+type CategoryFilter = 'ALL' | 'UNCATEGORIZED' | `CATEGORY:${number}`;
 
 const questTypeLabels = { CHECK: '체크형', TIME_BASED: '시간형' } as const;
 const recurrenceLabels = { ONCE: '한 번', DAILY: '매일', WEEKLY: '매주', CUSTOM: '요일 지정' } as const;
@@ -23,6 +26,10 @@ function questSummary(quest: QuestResponse): string {
   return `${questTypeLabels[quest.questType]} · ${recurrenceLabels[quest.recurrenceType]} · 목표 ${target}`;
 }
 
+function groupKey(categoryId: number | null): string {
+  return categoryId === null ? 'UNCATEGORIZED' : `CATEGORY:${categoryId}`;
+}
+
 function errorMessage(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
@@ -30,26 +37,43 @@ function errorMessage(error: unknown, fallback: string): string {
 export function QuestManagementPage() {
   const questsQuery = useQuestsQuery();
   const [filter, setFilter] = useState<QuestFilter>('ALL');
-  const [selectedQuestId, setSelectedQuestId] = useState<number | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('ALL');
+  const [selectedQuestIdState, setSelectedQuestIdState] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const mutation = useQuestMutation();
-  const selectedQuestQuery = useQuestQuery(selectedQuestId);
-  const quests = questsQuery.data ?? [];
-  const filteredQuests = useMemo(() => quests.filter((quest) => filter === 'ALL' || (filter === 'ACTIVE' ? quest.active : !quest.active)), [filter, quests]);
-
-  useEffect(() => {
-    setSelectedQuestId((current) => {
-      if (current !== null && filteredQuests.some((quest) => quest.questId === current)) return current;
-      return filteredQuests[0]?.questId ?? null;
+  const categoriesQuery = useCategoriesQuery();
+  const resetPoliciesQuery = useResetPoliciesQuery();
+  const quests = useMemo(() => questsQuery.data ?? [], [questsQuery.data]);
+  const statusFilteredQuests = useMemo(() => quests.filter((quest) => filter === 'ALL' || (filter === 'ACTIVE' ? quest.active : !quest.active)), [filter, quests]);
+  const filteredQuests = useMemo(() => statusFilteredQuests.filter((quest) => {
+    if (categoryFilter === 'ALL') return true;
+    if (categoryFilter === 'UNCATEGORIZED') return quest.categoryId === null;
+    return quest.categoryId === Number(categoryFilter.slice('CATEGORY:'.length));
+  }), [categoryFilter, statusFilteredQuests]);
+  const categoryNames = useMemo(() => new Map((categoriesQuery.data ?? []).map((category) => [category.categoryId, category.name])), [categoriesQuery.data]);
+  const resetPolicyNames = useMemo(() => new Map((resetPoliciesQuery.data ?? []).map((policy) => [policy.resetPolicyId, policy.name])), [resetPoliciesQuery.data]);
+  const groupedQuests = useMemo(() => {
+    const groups = new Map<string, QuestResponse[]>();
+    for (const quest of filteredQuests) {
+      const key = groupKey(quest.categoryId);
+      const current = groups.get(key) ?? [];
+      current.push(quest);
+      groups.set(key, current);
+    }
+    return [...groups.entries()].sort(([left], [right]) => {
+      if (left === 'UNCATEGORIZED') return 1;
+      if (right === 'UNCATEGORIZED') return -1;
+      return (categoryNames.get(Number(left.slice('CATEGORY:'.length))) ?? left)
+        .localeCompare(categoryNames.get(Number(right.slice('CATEGORY:'.length))) ?? right, 'ko');
     });
-  }, [quests, filteredQuests]);
+  }, [categoryNames, filteredQuests]);
 
-  useEffect(() => {
-    setIsEditing(false);
-    setIsDirty(false);
-  }, [selectedQuestId]);
+  const selectedQuestId = filteredQuests.some((quest) => quest.questId === selectedQuestIdState)
+    ? selectedQuestIdState
+    : filteredQuests[0]?.questId ?? null;
+  const selectedQuestQuery = useQuestQuery(selectedQuestId);
 
   const selectedQuest = selectedQuestQuery.data;
 
@@ -103,15 +127,46 @@ export function QuestManagementPage() {
                 </button>
               ))}
             </div>
-            {filteredQuests.length === 0 ? <EmptyState compact message="해당 상태의 Quest가 없습니다." /> : (
-              <div className="quest-management-page__items">
-                {filteredQuests.map((quest) => (
-                  <button key={quest.questId} type="button" className={`quest-management-page__item${selectedQuestId === quest.questId ? ' is-selected' : ''}`} onClick={() => { setShowSuccess(false); setSelectedQuestId(quest.questId); }}>
-                    <span className="quest-management-page__item-title">{quest.title}</span>
-                    <span className="quest-management-page__item-meta">{questSummary(quest)}</span>
-                    <span className={`quest-management-page__status${quest.active ? ' is-active' : ''}`}>{quest.active ? '활성' : '비활성'}</span>
-                  </button>
+            <label className="quest-management-page__category-filter" htmlFor="quest-category-filter">
+              <span>Category</span>
+              <select
+                id="quest-category-filter"
+                value={categoryFilter}
+                onChange={(event) => setCategoryFilter(event.target.value as CategoryFilter)}
+                disabled={categoriesQuery.isLoading || categoriesQuery.isError}
+              >
+                <option value="ALL">전체 Category</option>
+                <option value="UNCATEGORIZED">미분류</option>
+                {(categoriesQuery.data ?? []).map((category) => (
+                  <option key={category.categoryId} value={`CATEGORY:${category.categoryId}`}>{category.name}</option>
                 ))}
+              </select>
+            </label>
+            {categoriesQuery.isError && <p className="quest-management-page__filter-error" role="alert">Category 목록을 불러오지 못했습니다. <button type="button" onClick={() => void categoriesQuery.refetch()}>다시 시도</button></p>}
+            {filteredQuests.length === 0 ? <EmptyState compact message="해당 상태의 Quest가 없습니다." /> : (
+              <div className="quest-management-page__groups">
+                {groupedQuests.map(([key, group]) => {
+                  const categoryId = key === 'UNCATEGORIZED' ? null : Number(key.slice('CATEGORY:'.length));
+                  const categoryName = categoryId === null ? '미분류' : categoryNames.get(categoryId) ?? `Category #${categoryId}`;
+                  return (
+                    <section className="quest-management-page__group" key={key} aria-labelledby={`quest-category-${key}`}>
+                      <header className="quest-management-page__group-header">
+                        <h3 id={`quest-category-${key}`}>{categoryName}</h3>
+                        <span>{group.length}개</span>
+                      </header>
+                      <div className="quest-management-page__items">
+                        {group.map((quest) => (
+                  <button key={quest.questId} type="button" className={`quest-management-page__item${selectedQuestId === quest.questId ? ' is-selected' : ''}`} onClick={() => { setShowSuccess(false); setIsEditing(false); setIsDirty(false); setSelectedQuestIdState(quest.questId); }}>
+                            <span className="quest-management-page__item-title">{quest.title}</span>
+                            <span className="quest-management-page__item-meta">{questSummary(quest)}</span>
+                            <span className="quest-management-page__item-meta">ResetPolicy · {quest.resetPolicyId === null ? '사용하지 않음' : resetPolicyNames.get(quest.resetPolicyId) ?? `#${quest.resetPolicyId}`}</span>
+                            <span className={`quest-management-page__status${quest.active ? ' is-active' : ''}`}>{quest.active ? '활성' : '비활성'}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
             )}
           </aside>
