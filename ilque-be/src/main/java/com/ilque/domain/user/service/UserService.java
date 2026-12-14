@@ -14,6 +14,7 @@ import java.util.Optional;
 public class UserService {
 
     static final String DEFAULT_LOCAL_USER_NAME = "Local User";
+    private static final Long LOCAL_USER_ID = 1L;
 
     private final UserRepository userRepository;
 
@@ -34,6 +35,7 @@ public class UserService {
 
     private User createLocalUser() {
         User user = User.builder()
+                .userId(LOCAL_USER_ID)
                 .displayName(DEFAULT_LOCAL_USER_NAME)
                 .build();
 
