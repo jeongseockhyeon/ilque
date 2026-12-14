@@ -55,6 +55,7 @@ class LocalUserInitializationIntegrationTest {
         // then
         assertThat(userRepository.count()).isEqualTo(1);
         User user = userService.findLocalUser().orElseThrow();
+        assertThat(user.getUserId()).isEqualTo(1L);
         assertThat(user.getDisplayName()).isEqualTo("Local User");
         assertThat(user.getCreatedAt()).isNotNull();
         assertThat(user.getUpdatedAt()).isNotNull();
@@ -71,6 +72,7 @@ class LocalUserInitializationIntegrationTest {
 
         // then
         assertThat(second.getUserId()).isEqualTo(first.getUserId());
+        assertThat(second.getUserId()).isEqualTo(1L);
         assertThat(userRepository.count()).isEqualTo(1);
     }
 }

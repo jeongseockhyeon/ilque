@@ -16,7 +16,6 @@ import lombok.NoArgsConstructor;
 public class User extends Base {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
 
     @Column(nullable = false, length = 50)
