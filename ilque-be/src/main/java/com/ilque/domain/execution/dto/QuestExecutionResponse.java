@@ -9,6 +9,7 @@ import java.time.Instant;
 public record QuestExecutionResponse(
         Long questExecutionId,
         Long questId,
+        Long categoryId,
         Long originalQuestId,
         String questTitleSnapshot,
         QuestType questTypeSnapshot,
@@ -30,6 +31,9 @@ public record QuestExecutionResponse(
         return new QuestExecutionResponse(
                 execution.getQuestExecutionId(),
                 execution.getQuest() == null ? null : execution.getQuest().getQuestId(),
+                execution.getQuest() == null || execution.getQuest().getCategory() == null
+                        ? null
+                        : execution.getQuest().getCategory().getCategoryId(),
                 execution.getOriginalQuestId(),
                 execution.getQuestTitleSnapshot(),
                 execution.getQuestTypeSnapshot(),
