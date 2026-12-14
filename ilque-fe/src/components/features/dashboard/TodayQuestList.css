@@ -1,7 +1,7 @@
 .today-quest-list {
   display: grid;
   gap: var(--space-5);
-  max-width: 980px;
+  max-width: 1120px;
   margin: 0 auto;
 }
 
@@ -32,23 +32,48 @@
   gap: var(--space-2);
 }
 
+.today-quest-list__category-filter {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 180px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.today-quest-list__category-filter select {
+  width: 100%;
+  padding: 8px 10px;
+  color: var(--color-text-strong);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.today-quest-list__category-filter select:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
 .today-quest-list__items {
   display: grid;
   gap: var(--space-3);
-  max-height: 540px;
+  max-height: 560px;
   overflow-y: auto;
 }
 
 .today-quest-list__workspace {
   display: grid;
-  grid-template-columns: minmax(220px, .8fr) minmax(0, 1.7fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .today-quest-list__list-panel,
 .today-quest-list__detail-panel {
+  box-sizing: border-box;
   min-width: 0;
+  min-height: 640px;
   padding: var(--space-5);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -71,7 +96,7 @@
   display: grid;
   gap: 4px;
   width: 100%;
-  padding: var(--space-3);
+  padding: var(--space-4);
   color: var(--color-text);
   text-align: left;
   background: var(--color-surface-soft);
@@ -320,6 +345,7 @@
 }
 
 @media (max-width: 600px) {
+  .today-quest-list__category-filter { width: 100%; }
   .today-quest-list__header-actions { align-self: stretch; justify-content: space-between; }
   .today-quest-list__header {
     padding: var(--space-5);
@@ -339,5 +365,7 @@
 
 @media (max-width: 760px) {
   .today-quest-list__workspace { grid-template-columns: 1fr; }
-  .today-quest-list__items { max-height: 280px; }
+  .today-quest-list__list-panel,
+  .today-quest-list__detail-panel { min-height: 0; }
+  .today-quest-list__items { max-height: 320px; }
 }
