@@ -29,6 +29,7 @@ export function QuestEditForm({ quest, onCancel, onSubmit, isSubmitting = false,
 
   return (
     <QuestCreateForm
+      key={JSON.stringify(initialValues)}
       initialValues={initialValues}
       submitLabel="Quest 저장"
       submittingLabel="저장 중…"
