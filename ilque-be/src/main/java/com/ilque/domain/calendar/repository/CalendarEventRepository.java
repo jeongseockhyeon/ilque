@@ -25,5 +25,14 @@ public interface CalendarEventRepository extends JpaRepository<CalendarEvent, Lo
 
     Optional<CalendarEvent> findByCalendarEventIdAndUser_UserId(Long id, Long userId);
 
+    @Query("""
+            select event from CalendarEvent event
+             where event.user.userId = :userId and event.active = true
+               and event.reminderAt is not null and event.reminderAt <= :now
+               and event.reminderProcessedAt is null
+             order by event.reminderAt asc, event.calendarEventId asc
+            """)
+    List<CalendarEvent> findDueReminders(@Param("userId") Long userId, @Param("now") Instant now);
+
     List<CalendarEvent> findAllByUser_UserIdAndActiveTrueOrderByStartAtAscCalendarEventIdAsc(Long userId);
 }

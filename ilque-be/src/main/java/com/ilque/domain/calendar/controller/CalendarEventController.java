@@ -4,12 +4,14 @@ import com.ilque.domain.calendar.dto.CalendarEventPatchRequest;
 import com.ilque.domain.calendar.dto.CalendarEventRequest;
 import com.ilque.domain.calendar.dto.CalendarEventResponse;
 import com.ilque.domain.calendar.service.CalendarEventService;
+import com.ilque.domain.calendar.service.CalendarReminderService;
 import com.ilque.global.response.ApiResponseEnvelope;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.time.Instant;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -20,6 +22,7 @@ public class CalendarEventController {
 
     private static final ZoneId DEFAULT_TIME_ZONE = ZoneId.of("Asia/Seoul");
     private final CalendarEventService calendarEventService;
+    private final CalendarReminderService calendarReminderService;
 
     @GetMapping("/events")
     public ApiResponseEnvelope<List<CalendarEventResponse>> findAll(
@@ -57,6 +60,19 @@ public class CalendarEventController {
         return ApiResponseEnvelope.success(calendarEventService.findUpcoming(
                 from == null ? today : from,
                 to == null ? (from == null ? today.plusDays(7) : from.plusDays(7)) : to));
+    }
+
+    @GetMapping("/reminders/due")
+    public ApiResponseEnvelope<List<CalendarEventResponse>> findDueReminders(
+            @RequestParam(required = false) Instant at) {
+        return ApiResponseEnvelope.success(calendarReminderService.findDueReminders(at == null ? Instant.now() : at));
+    }
+
+    @PostMapping("/events/{calendarEventId}/reminder/processed")
+    public ApiResponseEnvelope<CalendarEventResponse> markReminderProcessed(@PathVariable Long calendarEventId,
+            @RequestParam(required = false) Instant at) {
+        return ApiResponseEnvelope.success(calendarReminderService.markReminderProcessed(
+                calendarEventId, at == null ? Instant.now() : at));
     }
 
     @GetMapping("/date/{date}")
