@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, Pencil, Plus, RotateCw } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, CircleAlert, LoaderCircle, Pencil, Plus, RotateCw, Trash2 } from 'lucide-react';
 import type { CalendarEventResponse, CalendarEventType } from '../../../api/types';
 import { useCalendarEventMutation } from '../../../hooks/useCalendarEventMutation';
 import { useCalendarEventsQuery, useCategoriesQuery } from '../../../hooks/useCalendarManagementQuery';
@@ -91,12 +91,15 @@ function eventTime(event: CalendarEventResponse): string {
   return event.endAt ? `${start} – ${timeFormatter.format(new Date(event.endAt))}` : start;
 }
 
-function EventDetails({ event, onEdit }: { event: CalendarEventResponse; onEdit: () => void }) {
+function EventDetails({ event, onEdit, onDelete, isDeleting }: { event: CalendarEventResponse; onEdit: () => void; onDelete: () => void; isDeleting: boolean }) {
   return (
     <article className="calendar-events-page__detail">
       <div className="calendar-events-page__detail-heading">
         <div><h4>{event.title}</h4><span>{typeLabels[event.eventType]}</span></div>
-        <button type="button" onClick={onEdit}><Pencil size={15} /> 수정</button>
+        <div className="calendar-events-page__detail-actions">
+          <button type="button" onClick={onEdit}><Pencil size={15} /> 수정</button>
+          <button type="button" onClick={onDelete} disabled={isDeleting}><Trash2 size={15} /> {isDeleting ? '삭제 중…' : '삭제'}</button>
+        </div>
       </div>
       <p>{dayLabelFormatter.format(new Date(event.startAt))} · {eventTime(event)}</p>
       {event.endAt && <p>종료: {dayLabelFormatter.format(new Date(event.endAt))} · {timeFormatter.format(new Date(event.endAt))}</p>}
@@ -122,6 +125,7 @@ export function CalendarEventsPage() {
   const modalOpen = isCreating || editingEvent !== null;
   const isSaving = mutations.create.isPending || mutations.update.isPending;
   const saveError = mutations.create.error?.message ?? mutations.update.error?.message ?? null;
+  const deleteError = mutations.remove.error?.message ?? null;
 
   const changeMonth = (offset: number) => {
     const next = shiftMonth(month, offset, selectedDate);
@@ -148,6 +152,12 @@ export function CalendarEventsPage() {
     if (editingEvent) await mutations.update.mutateAsync({ id: editingEvent.calendarEventId, request });
     else await mutations.create.mutateAsync(request);
     closeModal();
+  };
+
+  const deleteEvent = async (event: CalendarEventResponse) => {
+    if (!window.confirm(`'${event.title}' 일정을 삭제할까요?`)) return;
+    await mutations.remove.mutateAsync(event.calendarEventId);
+    setExpandedId(null);
   };
 
   return (
@@ -224,13 +234,19 @@ export function CalendarEventsPage() {
                     <span className="calendar-events-page__event-copy"><strong>{event.title}</strong><span>{typeLabels[event.eventType]}</span></span>
                     <span className="calendar-events-page__event-time">{eventTime(event)}</span>
                   </button>
-                  {expandedId === event.calendarEventId && <EventDetails event={event} onEdit={() => { mutations.update.reset(); setEditingEvent(event); setIsCreating(false); }} />}
+                  {expandedId === event.calendarEventId && <EventDetails event={event} isDeleting={mutations.remove.isPending}
+                    onEdit={() => { mutations.update.reset(); setEditingEvent(event); setIsCreating(false); }}
+                    onDelete={() => void deleteEvent(event).catch(() => undefined)} />}
                 </li>
               ))}
             </ul>
           )}
         </section>
       )}
+
+      {deleteError && <div className="calendar-events-page__category-error" role="alert">일정을 삭제하지 못했습니다. {deleteError}
+        <button type="button" onClick={() => mutations.remove.reset()}>확인</button>
+      </div>}
 
       {modalOpen && categoriesQuery.isError && (
         <div className="calendar-events-page__category-error" role="alert">Category 목록을 불러오지 못했습니다. {categoriesQuery.error.message}

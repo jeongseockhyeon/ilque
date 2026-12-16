@@ -1,4 +1,4 @@
-import { get, patch, post } from '../api/client';
+import { del, get, patch, post } from '../api/client';
 import type { CalendarEventResponse, CalendarEventType } from '../api/types';
 
 export interface CalendarEventRequest {
@@ -32,4 +32,8 @@ export function createCalendarEvent(request: CalendarEventRequest): Promise<Cale
 
 export function updateCalendarEvent(id: number, request: CalendarEventRequest): Promise<CalendarEventResponse> {
   return patch<CalendarEventResponse>(`/calendar/events/${id}`, request);
+}
+
+export function deleteCalendarEvent(id: number): Promise<CalendarEventResponse> {
+  return del<CalendarEventResponse>(`/calendar/events/${id}`);
 }

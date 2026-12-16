@@ -30,9 +30,11 @@
 .calendar-events-page__details { display: grid; gap: var(--space-2); padding: 0 var(--space-5) var(--space-4); color: var(--color-text-muted); font-size: 13px; }
 .calendar-events-page__detail { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-5); color: var(--color-text-muted); font-size: 13px; border-top: 1px solid var(--color-border); }
 .calendar-events-page__detail-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.calendar-events-page__detail-actions { display: flex; flex: 0 0 auto; gap: var(--space-2); }
 .calendar-events-page__detail-heading h4 { color: var(--color-text-strong); font-size: 14px; }
 .calendar-events-page__detail-heading span { display: block; margin-top: var(--space-1); }
 .calendar-events-page__detail-heading button { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); color: var(--color-text-strong); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
+.calendar-events-page__detail-heading button:disabled { cursor: wait; opacity: .6; }
 .calendar-events-page__description { white-space: pre-wrap; }
 .calendar-events-page__details button { display: inline-flex; width: fit-content; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); color: var(--color-text-strong); border: 1px solid var(--color-border-strong); border-radius: var(--radius-sm); }
 .calendar-events-page__state { display: grid; justify-items: center; gap: var(--space-3); padding: var(--space-12) var(--space-6); color: var(--color-text-muted); text-align: center; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
@@ -65,6 +67,7 @@
   .calendar-events-page__header { align-items: stretch; flex-direction: column; }
   .calendar-events-page__header > button { justify-content: center; }
   .calendar-events-page__event { align-items: flex-start; flex-direction: column; }
+  .calendar-events-page__detail-heading { align-items: flex-start; flex-direction: column; }
   .calendar-events-page__calendar,.calendar-events-page__selected-day { padding: var(--space-3); }
   .calendar-events-page__cell { min-height: 88px; padding: 4px; }
   .calendar-events-page__event-chip { font-size: 10px; padding: 2px; }
