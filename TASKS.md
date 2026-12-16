@@ -1,12 +1,11 @@
 # 작업 백로그 및 마일스톤 현황
 
-> 확인 기준일: 2026-12-14. GitHub에서 다시 확인한 마일스톤과 열린 이슈를 기록합니다. 원격 상태는 변경될 수 있으므로 작업 시작 전 최신 상태를 확인합니다.
+> 확인 기준일: 2026-12-16. GitHub에서 다시 확인한 마일스톤과 열린 이슈를 기록합니다. 원격 상태는 변경될 수 있으므로 작업 시작 전 최신 상태를 확인합니다.
 
 ## 열린 GitHub 마일스톤
 
 | 마일스톤 | 열린 이슈 | 닫힌 이슈 | 범위 |
 |---|---:|---:|---|
-| M6. Game Quest | 0 | 4 | Category·ResetPolicy 기반 게임 숙제와 게임별 Quest 조회·관리; 구현 완료, 검증 및 마일스톤 종료 대기 |
 | M7. CalendarEvent / Reminder | 1 | 0 | 일정·게임 이벤트 CRUD, 기간 조회, Upcoming, 알림 대상 계산, 화면 연동 |
 | M8. Electron Tray / Notification | 1 | 0 | 트레이·데스크톱 알림, 백엔드 수명주기 및 패키징 환경 검증 |
 
@@ -14,11 +13,11 @@
 
 | 이슈 | 마일스톤 | 라벨 | 요약 |
 |---|---|---|---|
-| #8 Quest 입력값 검증 및 백엔드 테스트 | M1. Quest Core (닫힌 마일스톤) | `enhancement` | DTO·Category·ResetPolicy 검증, Service/API 테스트, 공통 오류 응답 및 빌드 검증 |
+| #8 Quest 입력값 검증 및 백엔드 테스트 | 미지정 (안정화 백로그) | `enhancement` | DTO·Category·ResetPolicy 검증, Service/API 테스트, 공통 오류 응답 및 빌드 검증 |
 | [#40 CalendarEvent CRUD 및 Upcoming 화면 연동](https://github.com/jeongseockhyeon/ilque/issues/40) | M7. CalendarEvent / Reminder | `enhancement` | 일정·이벤트 CRUD, 기간·Upcoming 조회, reminderAt 대상 계산 및 화면 연동 |
 | [#41 Electron 트레이·알림 및 앱 수명주기 안정화](https://github.com/jeongseockhyeon/ilque/issues/41) | M8. Electron Tray / Notification | `enhancement` | 트레이·알림과 백엔드 생명주기, 패키징 환경 DB 경로·종료 검증 |
 
-현재 열린 이슈는 총 3개이며, 마일스톤 미지정 이슈는 없습니다. #8은 열린 이슈로 닫힌 M1 마일스톤에 연결되어 있습니다. #36과 #37은 M6 구현 완료 후 종료되었습니다.
+현재 열린 이슈는 총 3개입니다. M6 구현 이슈 #36·#37은 종료되었고 마일스톤도 닫혔습니다. #8은 M1 마일스톤이 닫힌 뒤에도 열린 상태였으므로 M1에서 분리해 안정화 백로그로 관리합니다.
 
 ## 완료된 M6 이슈
 
@@ -27,7 +26,15 @@
 | [#36 Quest 수정 및 활성 상태 관리 UI 구현](https://github.com/jeongseockhyeon/ilque/issues/36) | 종료 | Quest 상세·수정, 활성 상태 관리, Category·ResetPolicy 변경, Query 캐시 갱신 |
 | [#37 Game Quest 목록 및 Category별 조회 화면 구현](https://github.com/jeongseockhyeon/ilque/issues/37) | 종료 | Category별 목록·필터, Quest 정보 표시, 상세·수정·생성 진입점, 상태별 UI |
 
-M6 구현은 PR 병합까지 완료되었습니다. 자동 테스트·빌드와 실제 화면 흐름 검증을 수행한 뒤 결과를 기록하고, 이상이 없으면 GitHub M6 마일스톤 종료를 검토합니다.
+M6 구현과 마일스톤 종료는 완료되었습니다. QA 보고서는 PR #46으로 병합되었으며, 일부 저장 요청·API 오류 및 QuestExecution 보존 시나리오는 미검증 또는 미실행으로 기록되어 있습니다. 후속 안정화 작업은 [M6 Game Quest QA 보고서](./docs/qa/m6-game-quest-qa-report.md)를 기준으로 별도 관리합니다.
+
+## 완료된 후속 버그 수정
+
+| 이슈 | 상태 | 결과 |
+|---|---|---|
+| [#44 Local User SQLite 기본 키 오류](https://github.com/jeongseockhyeon/ilque/issues/44) | 종료 | PR #45에서 Local User ID를 고정 값으로 저장하고 초기화 통합 테스트를 보완 |
+
+PR #45 기록 기준으로 대상 통합 테스트, 백엔드 전체 테스트 및 build가 통과했습니다.
 
 ## M6 Quest 수정 정책 결정사항
 
