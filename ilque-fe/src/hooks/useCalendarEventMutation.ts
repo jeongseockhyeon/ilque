@@ -3,6 +3,7 @@ import type { CalendarEventResponse } from '../api/types';
 import {
   calendarEventsQueryKey,
   createCalendarEvent,
+  deleteCalendarEvent,
   type CalendarEventRequest,
   updateCalendarEvent,
 } from '../services/calendarService';
@@ -24,6 +25,10 @@ export function useCalendarEventMutation() {
     mutationFn: ({ id, request }) => updateCalendarEvent(id, request),
     onSuccess: invalidateCalendarQueries,
   });
+  const remove = useMutation<CalendarEventResponse, Error, number>({
+    mutationFn: deleteCalendarEvent,
+    onSuccess: invalidateCalendarQueries,
+  });
 
-  return { create, update };
+  return { create, update, remove };
 }

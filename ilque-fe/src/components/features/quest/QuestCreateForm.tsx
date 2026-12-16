@@ -96,20 +96,6 @@ export function QuestCreateForm({ initialValues, submitLabel = 'Quest 생성', s
   const errors = { ...submitFieldErrors, ...fieldErrors };
 
   useEffect(() => {
-    setTitle(initialFormValues.title);
-    setDescription(initialFormValues.description ?? '');
-    setQuestType(initialFormValues.questType);
-    setDifficulty(initialFormValues.difficulty);
-    setRecurrenceType(initialFormValues.recurrenceType);
-    setCustomDays(initialFormValues.customDays);
-    setCategoryId(initialFormValues.categoryId > 0 ? String(initialFormValues.categoryId) : '');
-    setResetPolicyId(initialFormValues.resetPolicyId === null ? '' : String(initialFormValues.resetPolicyId));
-    setTargetCount(initialFormValues.targetCount === null ? '' : String(initialFormValues.targetCount));
-    setTargetTimeMinutes(initialFormValues.targetTimeMinutes === null ? '' : String(initialFormValues.targetTimeMinutes));
-    setFieldErrors({});
-  }, [initialFormValues]);
-
-  useEffect(() => {
     onDirtyChange?.(isDirty);
     return () => onDirtyChange?.(false);
   }, [isDirty, onDirtyChange]);

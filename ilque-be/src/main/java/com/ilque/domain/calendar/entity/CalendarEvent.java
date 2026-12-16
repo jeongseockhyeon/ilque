@@ -43,6 +43,9 @@ public class CalendarEvent extends Base {
     @Column
     private Instant reminderAt;
 
+    @Column
+    private Instant reminderProcessedAt;
+
     @Column(nullable = false)
     private Boolean active = true;
 
@@ -73,6 +76,9 @@ public class CalendarEvent extends Base {
                        Instant startAt, Instant endAt, Boolean allDay,
                        Instant reminderAt, Category category) {
         validate(title, description, eventType, startAt, endAt, allDay);
+        if (!java.util.Objects.equals(this.reminderAt, reminderAt)) {
+            this.reminderProcessedAt = null;
+        }
         this.title = title;
         this.description = description;
         this.eventType = eventType;
@@ -81,6 +87,13 @@ public class CalendarEvent extends Base {
         this.allDay = allDay;
         this.reminderAt = reminderAt;
         this.category = category;
+    }
+
+    public void markReminderProcessed(Instant processedAt) {
+        if (reminderAt == null || processedAt == null || reminderAt.isAfter(processedAt)) {
+            throw new BadRequestException("도래한 reminderAt이 있는 일정만 알림 처리할 수 있습니다.");
+        }
+        this.reminderProcessedAt = processedAt;
     }
 
     public void deactivate() {
