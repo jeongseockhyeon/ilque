@@ -73,4 +73,47 @@ class QuestControllerValidationTest {
 
         verifyNoInteractions(questService);
     }
+
+    @Test
+    @DisplayName("필수 Quest 생성 필드가 누락되면 누락 필드를 담은 VALIDATION_ERROR를 반환한다")
+    void createRejectsMissingRequiredFields() throws Exception {
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details.length()").value(5))
+                .andExpect(jsonPath("$.error.details[0].field").value("categoryId"))
+                .andExpect(jsonPath("$.error.details[1].field").value("difficulty"))
+                .andExpect(jsonPath("$.error.details[2].field").value("questType"))
+                .andExpect(jsonPath("$.error.details[3].field").value("recurrenceType"))
+                .andExpect(jsonPath("$.error.details[4].field").value("title"));
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("1000자를 초과한 설명은 VALIDATION_ERROR로 거부한다")
+    void createRejectsDescriptionLongerThanOneThousandCharacters() throws Exception {
+        String description = "x".repeat(1001);
+
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "의뢰",
+                                  "description": "%s",
+                                  "questType": "CHECK",
+                                  "recurrenceType": "ONCE",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 1,
+                                  "targetCount": 1
+                                }
+                                """.formatted(description)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value("description"));
+
+        verifyNoInteractions(questService);
+    }
 }
