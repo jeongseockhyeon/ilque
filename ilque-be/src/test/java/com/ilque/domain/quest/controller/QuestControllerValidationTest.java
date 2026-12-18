@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -199,6 +200,36 @@ class QuestControllerValidationTest {
                 .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"))
                 .andExpect(jsonPath("$.error.details").doesNotExist())
                 .andExpect(jsonPath("$.timestamp").isString());
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("Quest 수정 제목이 100자를 초과하면 Service 호출 전에 거부한다")
+    void patchRejectsTitleLongerThanOneHundredCharacters() throws Exception {
+        String title = "x".repeat(101);
+
+        mockMvc.perform(patch("/api/quests/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"%s\"}".formatted(title)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value("title"));
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("Quest 수정 설명이 1000자를 초과하면 Service 호출 전에 거부한다")
+    void patchRejectsDescriptionLongerThanOneThousandCharacters() throws Exception {
+        String description = "x".repeat(1001);
+
+        mockMvc.perform(patch("/api/quests/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"description\":\"%s\"}".formatted(description)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value("description"));
 
         verifyNoInteractions(questService);
     }
