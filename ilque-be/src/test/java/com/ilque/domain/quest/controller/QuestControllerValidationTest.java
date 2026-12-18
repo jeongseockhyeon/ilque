@@ -1,6 +1,10 @@
 package com.ilque.domain.quest.controller;
 
 import com.ilque.domain.quest.service.QuestService;
+import com.ilque.domain.quest.dto.QuestResponse;
+import com.ilque.domain.quest.entity.Difficulty;
+import com.ilque.domain.quest.entity.QuestType;
+import com.ilque.domain.quest.entity.RecurrenceType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,7 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -140,6 +144,61 @@ class QuestControllerValidationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.error.details[0].field").value("resetPolicy.name"));
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("유효한 Quest 생성 요청은 성공 데이터와 공통 Envelope를 반환한다")
+    void createReturnsSuccessEnvelope() throws Exception {
+        when(questService.createResponse(any())).thenReturn(new QuestResponse(
+                42L, "일일 의뢰", null, QuestType.CHECK, RecurrenceType.ONCE,
+                Difficulty.NORMAL, 7L, null, java.util.Set.of(), 1, null,
+                20, 1, true));
+
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "일일 의뢰",
+                                  "questType": "CHECK",
+                                  "recurrenceType": "ONCE",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 7,
+                                  "targetCount": 1
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.questId").value(42))
+                .andExpect(jsonPath("$.data.title").value("일일 의뢰"))
+                .andExpect(jsonPath("$.error").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").isString());
+
+        verify(questService).createResponse(any());
+    }
+
+    @Test
+    @DisplayName("잘못된 enum 입력은 BAD_REQUEST 공통 오류 Envelope를 반환한다")
+    void createReturnsBadRequestEnvelopeForInvalidEnum() throws Exception {
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "의뢰",
+                                  "questType": "INVALID",
+                                  "recurrenceType": "ONCE",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 7,
+                                  "targetCount": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.error.details").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").isString());
 
         verifyNoInteractions(questService);
     }
