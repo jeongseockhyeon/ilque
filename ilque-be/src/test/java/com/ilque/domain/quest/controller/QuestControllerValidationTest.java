@@ -116,4 +116,31 @@ class QuestControllerValidationTest {
 
         verifyNoInteractions(questService);
     }
+
+    @Test
+    @DisplayName("Quest에 포함된 ResetPolicy 이름이 공백이면 필드 검증 오류를 반환한다")
+    void createRejectsBlankNestedResetPolicyName() throws Exception {
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "의뢰",
+                                  "questType": "CHECK",
+                                  "recurrenceType": "DAILY",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 1,
+                                  "resetPolicy": {
+                                    "name": "   ",
+                                    "resetType": "DAILY",
+                                    "timezone": "UTC"
+                                  },
+                                  "targetCount": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value("resetPolicy.name"));
+
+        verifyNoInteractions(questService);
+    }
 }
