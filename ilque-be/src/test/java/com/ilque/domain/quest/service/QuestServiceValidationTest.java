@@ -11,6 +11,7 @@ import com.ilque.domain.quest.repository.QuestRepository;
 import com.ilque.domain.resetpolicy.entity.ResetPolicy;
 import com.ilque.domain.resetpolicy.entity.ResetType;
 import com.ilque.domain.resetpolicy.repository.ResetPolicyRepository;
+import com.ilque.domain.user.entity.User;
 import com.ilque.domain.user.service.UserService;
 import com.ilque.global.error.BadRequestException;
 import com.ilque.global.error.ResourceNotFoundException;
@@ -24,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalTime;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
@@ -94,6 +96,33 @@ class QuestServiceValidationTest {
                 .hasMessage("비활성 ResetPolicy는 Quest에 사용할 수 없습니다.");
 
         verifyNoInteractions(questRepository, userService);
+    }
+
+    @Test
+    @DisplayName("유효한 Category와 ResetPolicy로 Quest를 생성해 저장한다")
+    void createSavesQuestWithValidReferences() {
+        Category category = Category.builder()
+                .categoryId(10L).name("게임").active(true).build();
+        ResetPolicy resetPolicy = ResetPolicy.builder()
+                .resetPolicyId(20L).name("일일 초기화").resetType(ResetType.DAILY)
+                .resetTime(LocalTime.MIDNIGHT).timezone("UTC").active(true).build();
+        User user = User.builder().userId(1L).displayName("Local User").build();
+
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(category));
+        when(resetPolicyRepository.findById(20L)).thenReturn(Optional.of(resetPolicy));
+        when(userService.initializeLocalUser()).thenReturn(user);
+        when(questRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var saved = questService.create(requestWithCategoryAndPolicy(10L, 20L));
+
+        assertThat(saved.getTitle()).isEqualTo("의뢰");
+        assertThat(saved.getQuestType()).isEqualTo(QuestType.CHECK);
+        assertThat(saved.getRecurrenceType()).isEqualTo(RecurrenceType.DAILY);
+        assertThat(saved.getCategory()).isSameAs(category);
+        assertThat(saved.getResetPolicy()).isSameAs(resetPolicy);
+        assertThat(saved.getUser()).isSameAs(user);
+        assertThat(saved.getTargetCount()).isEqualTo(1);
+        verify(questRepository).save(any());
     }
 
     private QuestRequest requestWithCategoryAndPolicy(Long categoryId, Long resetPolicyId) {
