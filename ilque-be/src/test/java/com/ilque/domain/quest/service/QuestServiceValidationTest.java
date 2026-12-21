@@ -4,10 +4,12 @@ import com.ilque.domain.category.entity.Category;
 import com.ilque.domain.category.repository.CategoryRepository;
 import com.ilque.domain.execution.repository.QuestExecutionRepository;
 import com.ilque.domain.quest.dto.QuestRequest;
+import com.ilque.domain.quest.dto.QuestPatchRequest;
 import com.ilque.domain.quest.dto.QuestResetPolicyRequest;
 import com.ilque.domain.quest.entity.Difficulty;
 import com.ilque.domain.quest.entity.QuestType;
 import com.ilque.domain.quest.entity.RecurrenceType;
+import com.ilque.domain.quest.entity.Quest;
 import com.ilque.domain.quest.repository.QuestRepository;
 import com.ilque.domain.resetpolicy.entity.ResetPolicy;
 import com.ilque.domain.resetpolicy.entity.ResetType;
@@ -313,6 +315,56 @@ class QuestServiceValidationTest {
         verify(questRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("Quest 부분 수정은 전달된 제목만 변경하고 나머지 정의를 보존한다")
+    void patchUpdatesOnlyProvidedTitle() {
+        Quest quest = existingDailyQuest();
+        when(questRepository.findByQuestId(30L)).thenReturn(Optional.of(quest));
+        QuestPatchRequest request = new QuestPatchRequest();
+        request.setTitle("수정된 의뢰");
+
+        var response = questService.patchResponse(30L, request);
+
+        assertThat(response.title()).isEqualTo("수정된 의뢰");
+        assertThat(response.questType()).isEqualTo(QuestType.CHECK);
+        assertThat(response.recurrenceType()).isEqualTo(RecurrenceType.DAILY);
+        assertThat(response.targetCount()).isEqualTo(2);
+        assertThat(response.categoryId()).isEqualTo(10L);
+        assertThat(response.resetPolicyId()).isEqualTo(20L);
+    }
+
+    @Test
+    @DisplayName("Quest 수정 시 존재하지 않는 Category 참조는 거부한다")
+    void patchRejectsUnknownCategoryReference() {
+        Quest quest = existingDailyQuest();
+        when(questRepository.findByQuestId(30L)).thenReturn(Optional.of(quest));
+        when(categoryRepository.findById(99L)).thenReturn(Optional.empty());
+        QuestPatchRequest request = new QuestPatchRequest();
+        request.setCategoryId(99L);
+
+        assertThatThrownBy(() -> questService.patchResponse(30L, request))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("해당 Category를 찾을 수 없습니다.");
+
+        assertThat(quest.getCategory().getCategoryId()).isEqualTo(10L);
+    }
+
+    @Test
+    @DisplayName("Quest 수정 시 존재하지 않는 ResetPolicy 참조는 거부한다")
+    void patchRejectsUnknownResetPolicyReference() {
+        Quest quest = existingDailyQuest();
+        when(questRepository.findByQuestId(30L)).thenReturn(Optional.of(quest));
+        when(resetPolicyRepository.findById(99L)).thenReturn(Optional.empty());
+        QuestPatchRequest request = new QuestPatchRequest();
+        request.setResetPolicyId(99L);
+
+        assertThatThrownBy(() -> questService.patchResponse(30L, request))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessage("해당 ResetPolicy를 찾을 수 없습니다.");
+
+        assertThat(quest.getResetPolicy().getResetPolicyId()).isEqualTo(20L);
+    }
+
     private void prepareActiveReferences() {
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(
                 Category.builder().categoryId(10L).name("게임").active(true).build()));
@@ -339,6 +391,15 @@ class QuestServiceValidationTest {
     private QuestRequest requestWithInlinePolicy(QuestResetPolicyRequest policy) {
         return new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
                 Difficulty.NORMAL, 10L, null, policy, null, 1, null);
+    }
+
+    private Quest existingDailyQuest() {
+        Category category = Category.builder().categoryId(10L).name("게임").active(true).build();
+        ResetPolicy policy = ResetPolicy.builder().resetPolicyId(20L).name("일일")
+                .resetType(ResetType.DAILY).resetTime(LocalTime.MIDNIGHT).timezone("UTC").active(true).build();
+        User user = User.builder().userId(1L).displayName("Local User").build();
+        return Quest.create("기존 의뢰", "기존 설명", QuestType.CHECK, RecurrenceType.DAILY,
+                null, Difficulty.NORMAL, 2, null, category, policy, user);
     }
 
     private QuestRequest requestWithCategoryAndPolicy(Long categoryId, Long resetPolicyId) {

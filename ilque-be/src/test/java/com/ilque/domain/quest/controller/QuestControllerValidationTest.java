@@ -5,6 +5,7 @@ import com.ilque.domain.quest.dto.QuestResponse;
 import com.ilque.domain.quest.entity.Difficulty;
 import com.ilque.domain.quest.entity.QuestType;
 import com.ilque.domain.quest.entity.RecurrenceType;
+import com.ilque.global.error.BadRequestException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -285,5 +286,25 @@ class QuestControllerValidationTest {
                 .andExpect(jsonPath("$.error.details[0].field").value("description"));
 
         verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("Quest 수정 비즈니스 오류는 BAD_REQUEST 공통 Envelope로 반환한다")
+    void patchReturnsBadRequestEnvelopeForBusinessFailure() throws Exception {
+        when(questService.patchResponse(eq(42L), any()))
+                .thenThrow(new BadRequestException("비활성 Category는 Quest에 사용할 수 없습니다."));
+
+        mockMvc.perform(patch("/api/quests/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"categoryId\":99}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.error.message").value("비활성 Category는 Quest에 사용할 수 없습니다."))
+                .andExpect(jsonPath("$.error.details").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").isString());
+
+        verify(questService).patchResponse(eq(42L), any());
     }
 }
