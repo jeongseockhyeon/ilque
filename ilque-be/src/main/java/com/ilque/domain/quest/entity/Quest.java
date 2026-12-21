@@ -281,10 +281,15 @@ public class Quest extends Base {
         if (days == null) {
             return new HashSet<>();
         }
-        if (days.contains(null)) {
-            throw new BadRequestException("customDays에 null 요소를 포함할 수 없습니다.");
+
+        Set<DayOfWeek> copiedDays = new HashSet<>();
+        for (DayOfWeek day : days) {
+            if (day == null) {
+                throw new BadRequestException("customDays에 null 요소를 포함할 수 없습니다.");
+            }
+            copiedDays.add(day);
         }
-        return new HashSet<>(days);
+        return copiedDays;
     }
 
     private static Difficulty requireDifficulty(Difficulty difficulty) {
