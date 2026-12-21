@@ -150,6 +150,59 @@ class QuestControllerValidationTest {
     }
 
     @Test
+    @DisplayName("인라인 ResetPolicy의 필수 필드가 누락되면 필드별 검증 오류를 반환한다")
+    void createRejectsMissingNestedResetPolicyFields() throws Exception {
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "의뢰",
+                                  "questType": "CHECK",
+                                  "recurrenceType": "DAILY",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 1,
+                                  "resetPolicy": {},
+                                  "targetCount": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details.length()").value(3))
+                .andExpect(jsonPath("$.error.details[0].field").value("resetPolicy.name"))
+                .andExpect(jsonPath("$.error.details[1].field").value("resetPolicy.resetType"))
+                .andExpect(jsonPath("$.error.details[2].field").value("resetPolicy.timezone"));
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
+    @DisplayName("잘못된 ResetPolicy timezone은 필드 검증 오류로 거부한다")
+    void createRejectsInvalidNestedResetPolicyTimezone() throws Exception {
+        mockMvc.perform(post("/api/quests")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "title": "의뢰",
+                                  "questType": "CHECK",
+                                  "recurrenceType": "DAILY",
+                                  "difficulty": "NORMAL",
+                                  "categoryId": 1,
+                                  "resetPolicy": {
+                                    "name": "정책",
+                                    "resetType": "DAILY",
+                                    "timezone": "Not/A_Real_Zone"
+                                  },
+                                  "targetCount": 1
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.error.details[0].field").value("resetPolicy.timezone"));
+
+        verifyNoInteractions(questService);
+    }
+
+    @Test
     @DisplayName("유효한 Quest 생성 요청은 성공 데이터와 공통 Envelope를 반환한다")
     void createReturnsSuccessEnvelope() throws Exception {
         when(questService.createResponse(any())).thenReturn(new QuestResponse(

@@ -257,6 +257,62 @@ class QuestServiceValidationTest {
         verify(questRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("인라인 ResetPolicy의 resetTime 명시적 null은 거부한다")
+    void createRejectsExplicitNullResetTime() {
+        prepareActiveCategory();
+        QuestResetPolicyRequest policy = validInlineResetPolicy();
+        policy.setResetTime(null);
+
+        assertThatThrownBy(() -> questService.create(requestWithInlinePolicy(policy)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("resetTime은 null일 수 없습니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("DAILY 인라인 ResetPolicy에 CUSTOM interval을 지정하면 거부한다")
+    void createRejectsCustomIntervalForDailyPolicy() {
+        prepareActiveCategory();
+        QuestResetPolicyRequest policy = validInlineResetPolicy();
+        policy.setInterval(2);
+
+        assertThatThrownBy(() -> questService.create(requestWithInlinePolicy(policy)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("해당 resetType에서는 CUSTOM 전용 필드를 사용할 수 없습니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("DAILY 인라인 ResetPolicy에 weekStartDay를 지정하면 거부한다")
+    void createRejectsWeekStartDayForDailyPolicy() {
+        prepareActiveCategory();
+        QuestResetPolicyRequest policy = validInlineResetPolicy();
+        policy.setWeekStartDay(DayOfWeek.MONDAY);
+
+        assertThatThrownBy(() -> questService.create(requestWithInlinePolicy(policy)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("해당 resetType에서는 weekStartDay를 사용할 수 없습니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("잘못된 timezone을 가진 인라인 ResetPolicy는 거부한다")
+    void createRejectsInvalidInlinePolicyTimezone() {
+        prepareActiveCategory();
+        QuestResetPolicyRequest policy = validInlineResetPolicy();
+        policy.setTimezone("Not/A_Real_Zone");
+
+        assertThatThrownBy(() -> questService.create(requestWithInlinePolicy(policy)))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("유효하지 않은 timezone입니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
     private void prepareActiveReferences() {
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(
                 Category.builder().categoryId(10L).name("게임").active(true).build()));
@@ -278,6 +334,11 @@ class QuestServiceValidationTest {
         request.setResetType(ResetType.DAILY);
         request.setTimezone("UTC");
         return request;
+    }
+
+    private QuestRequest requestWithInlinePolicy(QuestResetPolicyRequest policy) {
+        return new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, null, policy, null, 1, null);
     }
 
     private QuestRequest requestWithCategoryAndPolicy(Long categoryId, Long resetPolicyId) {
