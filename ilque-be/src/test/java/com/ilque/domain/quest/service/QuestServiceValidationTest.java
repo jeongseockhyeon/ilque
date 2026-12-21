@@ -125,6 +125,72 @@ class QuestServiceValidationTest {
         verify(questRepository).save(any());
     }
 
+    @Test
+    @DisplayName("CHECK 목표 횟수가 1 미만이면 Quest를 저장하지 않는다")
+    void createRejectsNonPositiveCheckTarget() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, null, null, 0, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("CHECK targetCount은 1 이상이어야 합니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TIME_BASED 목표 시간이 1 미만이면 Quest를 저장하지 않는다")
+    void createRejectsNonPositiveTimeBasedTarget() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.TIME_BASED, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, null, null, null, 0);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("TIME_BASED targetTimeMinutes은 1 이상이어야 합니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("CHECK Quest에 시간 목표가 함께 있으면 저장하지 않는다")
+    void createRejectsTimeTargetForCheckQuest() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, null, null, 1, 5);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("CHECK Quest의 targetTimeMinutes는 null이어야 합니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TIME_BASED Quest에 횟수 목표가 함께 있으면 저장하지 않는다")
+    void createRejectsCountTargetForTimeBasedQuest() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.TIME_BASED, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, null, null, 1, 5);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("TIME_BASED Quest의 targetCount는 null이어야 합니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    private void prepareActiveReferences() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(
+                Category.builder().categoryId(10L).name("게임").active(true).build()));
+        when(resetPolicyRepository.findById(20L)).thenReturn(Optional.of(ResetPolicy.builder()
+                .resetPolicyId(20L).name("일일 초기화").resetType(ResetType.DAILY)
+                .resetTime(LocalTime.MIDNIGHT).timezone("UTC").active(true).build()));
+        when(userService.initializeLocalUser()).thenReturn(
+                User.builder().userId(1L).displayName("Local User").build());
+    }
+
     private QuestRequest requestWithCategoryAndPolicy(Long categoryId, Long resetPolicyId) {
         return new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
                 Difficulty.NORMAL, categoryId, resetPolicyId, null, null, 1, null);
