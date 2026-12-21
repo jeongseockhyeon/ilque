@@ -4,6 +4,7 @@ import com.ilque.domain.category.entity.Category;
 import com.ilque.domain.category.repository.CategoryRepository;
 import com.ilque.domain.execution.repository.QuestExecutionRepository;
 import com.ilque.domain.quest.dto.QuestRequest;
+import com.ilque.domain.quest.dto.QuestResetPolicyRequest;
 import com.ilque.domain.quest.entity.Difficulty;
 import com.ilque.domain.quest.entity.QuestType;
 import com.ilque.domain.quest.entity.RecurrenceType;
@@ -23,7 +24,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalTime;
+import java.time.DayOfWeek;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -181,6 +184,79 @@ class QuestServiceValidationTest {
         verify(questRepository, never()).save(any());
     }
 
+    @Test
+    @DisplayName("ONCE Quest에 ResetPolicy ID가 지정되면 저장하지 않는다")
+    void createRejectsResetPolicyForOnceQuest() {
+        prepareActiveCategory();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.ONCE,
+                Difficulty.NORMAL, 10L, 20L, null, null, 1, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("ONCE Quest에는 ResetPolicy를 지정할 수 없습니다.");
+
+        verifyNoInteractions(resetPolicyRepository);
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("반복 Quest에 ResetPolicy가 없으면 저장하지 않는다")
+    void createRejectsMissingResetPolicyForRecurringQuest() {
+        prepareActiveCategory();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, null, null, null, 1, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("반복 Quest에는 resetPolicyId 또는 resetPolicy가 필요합니다.");
+
+        verifyNoInteractions(resetPolicyRepository);
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("반복 Quest에 ResetPolicy ID와 설정을 함께 지정하면 저장하지 않는다")
+    void createRejectsDuplicateResetPolicyInputs() {
+        prepareActiveCategory();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, validInlineResetPolicy(), null, 1, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("resetPolicyId와 resetPolicy는 함께 사용할 수 없습니다.");
+
+        verifyNoInteractions(resetPolicyRepository);
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("CUSTOM이 아닌 Quest에 반복 요일이 지정되면 저장하지 않는다")
+    void createRejectsCustomDaysForNonCustomRecurrence() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.DAILY,
+                Difficulty.NORMAL, 10L, 20L, null, Set.of(DayOfWeek.MONDAY), 1, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("CUSTOM이 아닌 Quest에서는 customDays를 사용할 수 없습니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("CUSTOM Quest에 반복 요일이 비어 있으면 저장하지 않는다")
+    void createRejectsEmptyCustomDays() {
+        prepareActiveReferences();
+        QuestRequest request = new QuestRequest("의뢰", null, QuestType.CHECK, RecurrenceType.CUSTOM,
+                Difficulty.NORMAL, 10L, 20L, null, Set.of(), 1, null);
+
+        assertThatThrownBy(() -> questService.create(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("CUSTOM Quest는 customDays가 하나 이상 필요합니다.");
+
+        verify(questRepository, never()).save(any());
+    }
+
     private void prepareActiveReferences() {
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(
                 Category.builder().categoryId(10L).name("게임").active(true).build()));
@@ -189,6 +265,19 @@ class QuestServiceValidationTest {
                 .resetTime(LocalTime.MIDNIGHT).timezone("UTC").active(true).build()));
         when(userService.initializeLocalUser()).thenReturn(
                 User.builder().userId(1L).displayName("Local User").build());
+    }
+
+    private void prepareActiveCategory() {
+        when(categoryRepository.findById(10L)).thenReturn(Optional.of(
+                Category.builder().categoryId(10L).name("게임").active(true).build()));
+    }
+
+    private QuestResetPolicyRequest validInlineResetPolicy() {
+        QuestResetPolicyRequest request = new QuestResetPolicyRequest();
+        request.setName("인라인 일일 정책");
+        request.setResetType(ResetType.DAILY);
+        request.setTimezone("UTC");
+        return request;
     }
 
     private QuestRequest requestWithCategoryAndPolicy(Long categoryId, Long resetPolicyId) {
