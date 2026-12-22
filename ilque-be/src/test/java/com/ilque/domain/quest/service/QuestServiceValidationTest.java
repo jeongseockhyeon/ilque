@@ -365,6 +365,27 @@ class QuestServiceValidationTest {
         assertThat(quest.getResetPolicy().getResetPolicyId()).isEqualTo(20L);
     }
 
+    @Test
+    @DisplayName("ONCE로 바꾸면서 ResetPolicy를 유지하는 수정은 거부하고 기존 Quest 값을 보존한다")
+    void patchRejectsOnceQuestWithResetPolicyAndPreservesExistingDefinition() {
+        Quest quest = existingDailyQuest();
+        when(questRepository.findByQuestId(30L)).thenReturn(Optional.of(quest));
+        QuestPatchRequest request = new QuestPatchRequest();
+        request.setTitle("바뀌면 안 되는 제목");
+        request.setRecurrenceType(RecurrenceType.ONCE);
+        request.setResetPolicyId(20L);
+
+        assertThatThrownBy(() -> questService.patchResponse(30L, request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("ONCE Quest에는 ResetPolicy를 지정할 수 없습니다.");
+
+        assertThat(quest.getTitle()).isEqualTo("기존 의뢰");
+        assertThat(quest.getDescription()).isEqualTo("기존 설명");
+        assertThat(quest.getRecurrenceType()).isEqualTo(RecurrenceType.DAILY);
+        assertThat(quest.getResetPolicy().getResetPolicyId()).isEqualTo(20L);
+        verify(questRepository, never()).save(any());
+    }
+
     private void prepareActiveReferences() {
         when(categoryRepository.findById(10L)).thenReturn(Optional.of(
                 Category.builder().categoryId(10L).name("게임").active(true).build()));

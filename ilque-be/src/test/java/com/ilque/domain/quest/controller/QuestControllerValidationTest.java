@@ -307,4 +307,26 @@ class QuestControllerValidationTest {
 
         verify(questService).patchResponse(eq(42L), any());
     }
+
+    @Test
+    @DisplayName("ONCE Quest에 ResetPolicy를 지정한 수정 요청은 BAD_REQUEST Envelope를 반환한다")
+    void patchReturnsBadRequestEnvelopeForResetPolicyOnOnceQuest() throws Exception {
+        when(questService.patchResponse(eq(42L), any()))
+                .thenThrow(new BadRequestException("ONCE Quest에는 ResetPolicy를 지정할 수 없습니다."));
+
+        mockMvc.perform(patch("/api/quests/42")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"바뀌면 안 되는 제목","recurrenceType":"ONCE","resetPolicyId":20}
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.data").doesNotExist())
+                .andExpect(jsonPath("$.error.code").value("BAD_REQUEST"))
+                .andExpect(jsonPath("$.error.message").value("ONCE Quest에는 ResetPolicy를 지정할 수 없습니다."))
+                .andExpect(jsonPath("$.error.details").doesNotExist())
+                .andExpect(jsonPath("$.timestamp").isString());
+
+        verify(questService).patchResponse(eq(42L), any());
+    }
 }

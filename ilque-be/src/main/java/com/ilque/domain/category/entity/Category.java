@@ -17,6 +17,7 @@ public class Category extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "category_id", columnDefinition = "INTEGER")
     private Long categoryId;
 
     @Column(nullable = false, length = 50)
