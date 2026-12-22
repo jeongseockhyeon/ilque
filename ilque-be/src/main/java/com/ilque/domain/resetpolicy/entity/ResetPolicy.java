@@ -15,6 +15,7 @@ public class ResetPolicy extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "reset_policy_id", columnDefinition = "INTEGER")
     private Long resetPolicyId;
 
     @Column(nullable = false, length = 50)

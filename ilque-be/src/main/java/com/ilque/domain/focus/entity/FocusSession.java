@@ -29,6 +29,7 @@ public class FocusSession extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "focus_session_id", columnDefinition = "INTEGER")
     private Long focusSessionId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

@@ -19,6 +19,7 @@ public class CalendarEvent extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "calendar_event_id", columnDefinition = "INTEGER")
     private Long calendarEventId;
 
     @Column(nullable = false, length = 100)

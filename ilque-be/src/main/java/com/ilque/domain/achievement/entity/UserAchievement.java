@@ -33,6 +33,7 @@ public class UserAchievement extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_achievement_id", columnDefinition = "INTEGER")
     private Long userAchievementId;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

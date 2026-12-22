@@ -7,7 +7,7 @@ spring:
     driver-class-name: org.sqlite.JDBC
 
   jpa:
-    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    database-platform: com.ilque.config.IlqueSQLiteDialect
     hibernate:
       ddl-auto: update
     open-in-view: false

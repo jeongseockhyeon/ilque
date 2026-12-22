@@ -31,6 +31,7 @@ public class Achievement extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "achievement_id", columnDefinition = "INTEGER")
     private Long achievementId;
 
     @Column(nullable = false, unique = true, length = 50)
