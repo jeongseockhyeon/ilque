@@ -23,6 +23,7 @@ public class UserStatisticsSummary extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "user_statistics_summary_id", columnDefinition = "INTEGER")
     private Long userStatisticsSummaryId;
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)

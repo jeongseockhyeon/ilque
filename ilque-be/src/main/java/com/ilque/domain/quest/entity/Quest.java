@@ -24,6 +24,7 @@ public class Quest extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "quest_id", columnDefinition = "INTEGER")
     private Long questId;
 
     @Column(nullable = false, length = 100)

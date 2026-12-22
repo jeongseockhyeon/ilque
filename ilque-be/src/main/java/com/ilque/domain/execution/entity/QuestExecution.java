@@ -36,6 +36,7 @@ public class QuestExecution extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "quest_execution_id", columnDefinition = "INTEGER")
     private Long questExecutionId;
 
     @ManyToOne(fetch = FetchType.LAZY)

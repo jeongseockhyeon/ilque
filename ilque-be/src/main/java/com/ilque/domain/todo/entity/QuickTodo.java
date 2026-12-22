@@ -27,6 +27,7 @@ public class QuickTodo extends Base {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "quick_todo_id", columnDefinition = "INTEGER")
     private Long quickTodoId;
 
     @Column(nullable = false, length = 100)
