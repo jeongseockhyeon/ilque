@@ -98,6 +98,54 @@ class QuestExecutionPreservationTest {
         assertThat(questExecutionRepository.count()).isEqualTo(1);
     }
 
+    @Test
+    void updatingQuestDefinitionDoesNotRecalculateOrRecreateInProgressExecution() throws Exception {
+        Category category = categoryRepository.save(Category.builder()
+                .name("정의 변경 통합 테스트 분류").active(true).build());
+        ResetPolicy resetPolicy = resetPolicyRepository.save(ResetPolicy.builder()
+                .name("정의 변경 통합 테스트 정책")
+                .resetType(ResetType.DAILY)
+                .resetTime(LocalTime.MIDNIGHT)
+                .timezone("UTC")
+                .active(true)
+                .build());
+        Quest quest = questRepository.save(Quest.create("변경 전 Quest", "기존 설명",
+                QuestType.CHECK, RecurrenceType.DAILY, null, Difficulty.NORMAL,
+                3, null, category, resetPolicy, userService.initializeLocalUser()));
+
+        Instant periodStart = Instant.parse("2026-12-20T00:00:00Z");
+        Instant periodEnd = Instant.parse("2026-12-21T00:00:00Z");
+        Instant startedAt = Instant.parse("2026-12-20T08:00:00Z");
+        QuestExecution execution = QuestExecution.create(quest, periodStart, periodEnd);
+        execution.recordProgress(2, null, startedAt);
+        QuestExecution savedExecution = questExecutionRepository.saveAndFlush(execution);
+        Long executionId = savedExecution.getQuestExecutionId();
+
+        mockMvc.perform(patch("/api/quests/{questId}", quest.getQuestId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"title":"변경 후 Quest","targetCount":8,"difficulty":"HARD"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.title").value("변경 후 Quest"))
+                .andExpect(jsonPath("$.data.targetCount").value(8));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        QuestExecution preservedExecution = questExecutionRepository.findById(executionId).orElseThrow();
+        assertThat(preservedExecution.getPeriodStart()).isEqualTo(periodStart);
+        assertThat(preservedExecution.getPeriodEnd()).isEqualTo(periodEnd);
+        assertThat(preservedExecution.getStatus()).isEqualTo(ExecutionStatus.IN_PROGRESS);
+        assertThat(preservedExecution.getStartedAt()).isEqualTo(startedAt);
+        assertThat(preservedExecution.getQuestTitleSnapshot()).isEqualTo("변경 전 Quest");
+        assertThat(preservedExecution.getTargetCount()).isEqualTo(3);
+        assertThat(preservedExecution.getActualCount()).isEqualTo(2);
+        assertThat(preservedExecution.getEarnedExp()).isNull();
+        assertThat(questExecutionRepository.count()).isEqualTo(1);
+    }
+
     private void assertExecutionPreserved(
             Long executionId,
             Instant periodStart,
