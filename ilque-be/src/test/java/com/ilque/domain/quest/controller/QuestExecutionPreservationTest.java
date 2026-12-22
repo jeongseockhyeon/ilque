@@ -5,6 +5,7 @@ import com.ilque.domain.category.repository.CategoryRepository;
 import com.ilque.domain.execution.entity.ExecutionStatus;
 import com.ilque.domain.execution.entity.QuestExecution;
 import com.ilque.domain.execution.repository.QuestExecutionRepository;
+import com.ilque.domain.execution.service.ExecutionService;
 import com.ilque.domain.quest.entity.Difficulty;
 import com.ilque.domain.quest.entity.Quest;
 import com.ilque.domain.quest.entity.QuestType;
@@ -24,7 +25,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -41,6 +44,7 @@ class QuestExecutionPreservationTest {
     @Autowired private ResetPolicyRepository resetPolicyRepository;
     @Autowired private QuestRepository questRepository;
     @Autowired private QuestExecutionRepository questExecutionRepository;
+    @Autowired private ExecutionService executionService;
     @Autowired private UserService userService;
     @Autowired private EntityManager entityManager;
 
@@ -144,6 +148,59 @@ class QuestExecutionPreservationTest {
         assertThat(preservedExecution.getActualCount()).isEqualTo(2);
         assertThat(preservedExecution.getEarnedExp()).isNull();
         assertThat(questExecutionRepository.count()).isEqualTo(1);
+    }
+
+    @Test
+    void nextExecutionUsesReassignedResetPolicyBoundary() throws Exception {
+        Category category = categoryRepository.save(Category.builder()
+                .name("ResetPolicy 재할당 통합 테스트 분류").active(true).build());
+        ResetPolicy oldPolicy = resetPolicyRepository.save(ResetPolicy.builder()
+                .name("기존 자정 정책")
+                .resetType(ResetType.DAILY)
+                .resetTime(LocalTime.MIDNIGHT)
+                .timezone("UTC")
+                .active(true)
+                .build());
+        ResetPolicy newPolicy = resetPolicyRepository.save(ResetPolicy.builder()
+                .name("변경된 06시 정책")
+                .resetType(ResetType.DAILY)
+                .resetTime(LocalTime.of(6, 0))
+                .timezone("UTC")
+                .active(true)
+                .build());
+        Quest quest = Quest.create("정책 변경 Quest", null, QuestType.CHECK,
+                RecurrenceType.DAILY, null, Difficulty.NORMAL, 1, null,
+                category, oldPolicy, userService.initializeLocalUser());
+        quest = questRepository.saveAndFlush(quest);
+        LocalDate referenceDate = quest.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate().plusDays(2);
+        Instant referenceTime = referenceDate.atTime(12, 0).toInstant(ZoneOffset.UTC);
+        Instant oldPeriodStart = referenceDate.atStartOfDay().toInstant(ZoneOffset.UTC);
+
+        QuestExecution oldExecution = QuestExecution.create(quest, oldPeriodStart,
+                oldPeriodStart.plusSeconds(86_400));
+        questExecutionRepository.saveAndFlush(oldExecution);
+        quest.markResetProcessed(oldPeriodStart);
+        entityManager.flush();
+
+        mockMvc.perform(patch("/api/quests/{questId}", quest.getQuestId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resetPolicyId\":" + newPolicy.getResetPolicyId() + "}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.resetPolicyId").value(newPolicy.getResetPolicyId()));
+
+        QuestExecution newExecution = executionService.ensureCurrentExecution(
+                quest.getQuestId(), referenceTime);
+
+        Instant expectedNewPeriodStart = referenceDate.atTime(6, 0).toInstant(ZoneOffset.UTC);
+        assertThat(newExecution.getPeriodStart()).isEqualTo(expectedNewPeriodStart);
+        assertThat(newExecution.getPeriodEnd()).isEqualTo(expectedNewPeriodStart.plusSeconds(86_400));
+        assertThat(newExecution.getQuestExecutionId()).isNotEqualTo(oldExecution.getQuestExecutionId());
+        assertThat(questExecutionRepository.count()).isEqualTo(2);
+
+        QuestExecution samePeriodExecution = executionService.ensureCurrentExecution(
+                quest.getQuestId(), referenceTime);
+        assertThat(samePeriodExecution.getQuestExecutionId()).isEqualTo(newExecution.getQuestExecutionId());
+        assertThat(questExecutionRepository.count()).isEqualTo(2);
     }
 
     private void assertExecutionPreserved(
