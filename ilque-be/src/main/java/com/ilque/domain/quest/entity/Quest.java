@@ -2,6 +2,7 @@ package com.ilque.domain.quest.entity;
 
 import com.ilque.domain.category.entity.Category;
 import com.ilque.domain.resetpolicy.entity.ResetPolicy;
+import com.ilque.domain.resetpolicy.entity.ResetType;
 import com.ilque.domain.user.entity.User;
 import com.ilque.global.base.Base;
 import com.ilque.global.error.BadRequestException;
@@ -207,6 +208,33 @@ public class Quest extends Base {
         this.lastProcessedResetAt = processedAt;
     }
 
+    public void validatePolicyCombination() {
+        validatePolicyCombination(recurrenceType, resetPolicy);
+    }
+
+    private static void validatePolicyCombination(RecurrenceType recurrenceType, ResetPolicy resetPolicy) {
+        if (recurrenceType == null) {
+            throw new BadRequestException("recurrenceType은 필수입니다.");
+        }
+        if (recurrenceType == RecurrenceType.ONCE) {
+            if (resetPolicy != null) {
+                throw new BadRequestException("ONCE Quest의 resetPolicy는 null이어야 합니다.");
+            }
+            return;
+        }
+        if (resetPolicy == null) {
+            throw new BadRequestException("반복 Quest는 resetPolicy가 필요합니다.");
+        }
+        ResetType expectedType = switch (recurrenceType) {
+            case DAILY, CUSTOM -> ResetType.DAILY;
+            case WEEKLY -> ResetType.WEEKLY;
+            case ONCE -> throw new IllegalStateException("ONCE는 위에서 처리됩니다.");
+        };
+        if (resetPolicy.getResetType() != expectedType) {
+            throw new BadRequestException("Quest의 recurrenceType과 ResetPolicy 조합이 올바르지 않습니다.");
+        }
+    }
+
     @PrePersist
     @PreUpdate
     private void validateBeforePersist() {
@@ -269,13 +297,7 @@ public class Quest extends Base {
             throw new BadRequestException("CUSTOM이 아닌 Quest에서는 customDays를 사용할 수 없습니다.");
         }
 
-        if (recurrenceType == RecurrenceType.ONCE) {
-            if (resetPolicy != null) {
-                throw new BadRequestException("ONCE Quest의 resetPolicy는 null이어야 합니다.");
-            }
-        } else if (resetPolicy == null) {
-            throw new BadRequestException("반복 Quest는 resetPolicy가 필요합니다.");
-        }
+        validatePolicyCombination(recurrenceType, resetPolicy);
     }
 
     private static Set<DayOfWeek> copyDays(Set<DayOfWeek> days) {
