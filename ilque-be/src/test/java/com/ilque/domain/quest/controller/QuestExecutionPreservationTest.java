@@ -17,6 +17,8 @@ import com.ilque.domain.resetpolicy.repository.ResetPolicyRepository;
 import com.ilque.domain.user.service.UserService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,11 +27,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -222,6 +226,47 @@ class QuestExecutionPreservationTest {
         assertThat(saved.getActualDuration()).isNull();
         assertThat(saved.getEarnedExp()).isEqualTo(50);
         assertThat(saved.getCompletedAt()).isEqualTo(completedAt);
+    }
+
+    @ParameterizedTest(name = "{0} Quest에 {1} 정책을 지정하면 저장을 거부한다")
+    @CsvSource({"DAILY,WEEKLY", "WEEKLY,DAILY"})
+    void patchRejectsIncompatibleResetPolicyWithoutChangingQuest(
+            RecurrenceType recurrenceType, ResetType incompatibleType) throws Exception {
+        Category category = categoryRepository.save(Category.builder()
+                .name("정책 조합 검증 분류").active(true).build());
+        ResetType originalType = recurrenceType == RecurrenceType.DAILY ? ResetType.DAILY : ResetType.WEEKLY;
+        ResetPolicy originalPolicy = savePolicy("기존 정책", originalType);
+        ResetPolicy incompatiblePolicy = savePolicy("불일치 정책", incompatibleType);
+        Quest quest = questRepository.saveAndFlush(Quest.create("정책 조합 검증 Quest", "기존 설명",
+                QuestType.CHECK, recurrenceType, null, Difficulty.NORMAL, 1, null,
+                category, originalPolicy, userService.initializeLocalUser()));
+        Long questId = quest.getQuestId();
+        Instant referenceTime = quest.getCreatedAt().plusSeconds(8 * 86_400L);
+
+        var response = mockMvc.perform(patch("/api/quests/{questId}", questId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"resetPolicyId\":" + incompatiblePolicy.getResetPolicyId() + "}"))
+                .andReturn().getResponse();
+        entityManager.flush();
+        entityManager.clear();
+        Quest savedQuest = questRepository.findByQuestId(questId).orElseThrow();
+        Long savedPolicyId = savedQuest.getResetPolicy().getResetPolicyId();
+        Throwable executionFailure = response.getStatus() == 200
+                ? catchThrowable(() -> executionService.ensureCurrentExecution(questId, referenceTime))
+                : null;
+
+        assertThat(response.getStatus())
+                .as("PATCH 응답, 저장된 정책 ID=%s, Execution 오류=%s", savedPolicyId, executionFailure)
+                .isEqualTo(400);
+        assertThat(savedPolicyId).isEqualTo(originalPolicy.getResetPolicyId());
+        assertThat(response.getContentAsString()).contains("\"code\":\"BAD_REQUEST\"");
+    }
+
+    private ResetPolicy savePolicy(String name, ResetType type) {
+        return resetPolicyRepository.save(ResetPolicy.builder()
+                .name(name).resetType(type).resetTime(LocalTime.MIDNIGHT).timezone("UTC")
+                .weekStartDay(type == ResetType.WEEKLY ? DayOfWeek.MONDAY : null)
+                .active(true).build());
     }
 
     private void assertExecutionPreserved(
