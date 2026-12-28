@@ -178,7 +178,10 @@ class QuestExecutionPreservationTest {
 
         QuestExecution oldExecution = QuestExecution.create(quest, oldPeriodStart,
                 oldPeriodStart.plusSeconds(86_400));
+        Instant completedAt = oldPeriodStart.plusSeconds(3_600);
+        oldExecution.complete(1, null, 50, completedAt);
         questExecutionRepository.saveAndFlush(oldExecution);
+        Long oldExecutionId = oldExecution.getQuestExecutionId();
         quest.markResetProcessed(oldPeriodStart);
         entityManager.flush();
 
@@ -187,6 +190,8 @@ class QuestExecutionPreservationTest {
                         .content("{\"resetPolicyId\":" + newPolicy.getResetPolicyId() + "}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.resetPolicyId").value(newPolicy.getResetPolicyId()));
+
+        assertReassignedPolicyPreservesCompletedExecution(oldExecutionId, oldPeriodStart, completedAt);
 
         QuestExecution newExecution = executionService.ensureCurrentExecution(
                 quest.getQuestId(), referenceTime);
@@ -201,6 +206,22 @@ class QuestExecutionPreservationTest {
                 quest.getQuestId(), referenceTime);
         assertThat(samePeriodExecution.getQuestExecutionId()).isEqualTo(newExecution.getQuestExecutionId());
         assertThat(questExecutionRepository.count()).isEqualTo(2);
+        assertReassignedPolicyPreservesCompletedExecution(oldExecutionId, oldPeriodStart, completedAt);
+    }
+
+    private void assertReassignedPolicyPreservesCompletedExecution(
+            Long executionId, Instant periodStart, Instant completedAt) {
+        entityManager.flush();
+        entityManager.clear();
+        QuestExecution saved = questExecutionRepository.findById(executionId).orElseThrow();
+        assertThat(saved.getQuestExecutionId()).isEqualTo(executionId);
+        assertThat(saved.getPeriodStart()).isEqualTo(periodStart);
+        assertThat(saved.getPeriodEnd()).isEqualTo(periodStart.plusSeconds(86_400));
+        assertThat(saved.getStatus()).isEqualTo(ExecutionStatus.COMPLETED);
+        assertThat(saved.getActualCount()).isEqualTo(1);
+        assertThat(saved.getActualDuration()).isNull();
+        assertThat(saved.getEarnedExp()).isEqualTo(50);
+        assertThat(saved.getCompletedAt()).isEqualTo(completedAt);
     }
 
     private void assertExecutionPreserved(
