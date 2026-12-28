@@ -12,7 +12,6 @@ import com.ilque.domain.quest.entity.Quest;
 import com.ilque.domain.quest.entity.RecurrenceType;
 import com.ilque.domain.quest.repository.QuestRepository;
 import com.ilque.domain.resetpolicy.calculator.ResetBoundaryCalculator;
-import com.ilque.domain.resetpolicy.entity.ResetType;
 import com.ilque.domain.streak.service.StreakService;
 import com.ilque.domain.user.entity.UserStatisticsSummary;
 import com.ilque.domain.user.repository.UserStatisticsSummaryRepository;
@@ -69,7 +68,7 @@ public class ExecutionService {
             return findOrCreate(quest, quest.getCreatedAt(), null);
         }
 
-        validatePolicyCombination(quest);
+        quest.validatePolicyCombination();
         recoverMissedExecutions(quest, now);
         ResetBoundaryCalculator.PeriodBoundary period = resetBoundaryCalculator.calculateCurrentPeriod(
                 quest.getCreatedAt(), now, quest.getResetPolicy());
@@ -299,23 +298,6 @@ public class ExecutionService {
         } catch (DataIntegrityViolationException ex) {
             return questExecutionRepository.findByQuest_QuestIdAndPeriodStart(quest.getQuestId(), periodStart)
                     .orElseThrow(() -> ex);
-        }
-    }
-
-    private void validatePolicyCombination(Quest quest) {
-        if (quest.getResetPolicy() == null) {
-            throw new BadRequestException("반복 Quest에는 ResetPolicy가 필요합니다.");
-        }
-
-        ResetType resetType = quest.getResetPolicy().getResetType();
-        boolean valid = switch (quest.getRecurrenceType()) {
-            case DAILY -> resetType == ResetType.DAILY;
-            case WEEKLY -> resetType == ResetType.WEEKLY;
-            case CUSTOM -> resetType == ResetType.DAILY;
-            case ONCE -> true;
-        };
-        if (!valid) {
-            throw new BadRequestException("Quest의 recurrenceType과 ResetPolicy 조합이 올바르지 않습니다.");
         }
     }
 
