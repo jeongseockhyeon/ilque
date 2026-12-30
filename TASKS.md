@@ -1,6 +1,6 @@
 # 작업 백로그 및 마일스톤 현황
 
-> 확인 기준일: 2026-12-16. GitHub에서 다시 확인한 마일스톤과 열린 이슈를 기록합니다. 원격 상태는 변경될 수 있으므로 작업 시작 전 최신 상태를 확인합니다.
+> 확인 기준일: 2026-12-30. GitHub에서 다시 확인한 마일스톤과 열린 이슈를 기록합니다. 원격 상태는 변경될 수 있으므로 작업 시작 전 최신 상태를 확인합니다.
 
 ## 열린 GitHub 마일스톤
 
@@ -13,15 +13,21 @@
 
 | 이슈 | 마일스톤 | 라벨 | 요약 |
 |---|---|---|---|
-| #8 Quest 입력값 검증 및 백엔드 테스트 | 미지정 (안정화 백로그) | `enhancement` | DTO·Category·ResetPolicy 검증, Service/API 테스트, 공통 오류 응답 및 빌드 검증 |
-| [#48 M6 Quest 수정 및 Execution 보존 회귀 테스트](https://github.com/jeongseockhyeon/ilque/issues/48) | 미지정 (QA 안정화) | `enhancement` | 저장 중복 방지, ResetPolicy 오류·저장값 보존, QuestExecution 이력 및 새 정책 적용 테스트 |
 | [#49 Today·Game Quest 헤더와 목록 표시 일관성 개선](https://github.com/jeongseockhyeon/ilque/issues/49) | 미지정 (DEV 개선) | `enhancement` | 헤더 제목, Category 필터 가독성, Today·Game Quest 목록 UI 통일 |
 | [#50 Quest 입력 오류와 ResetPolicy 조합 안내 개선](https://github.com/jeongseockhyeon/ilque/issues/50) | 미지정 (DEV 개선) | `enhancement` | 조합 오류 설명, 필드 오류 위치 안내, API 오류 표시 |
 | [#51 Quest 생성 중 ResetPolicy 신규 작성 지원](https://github.com/jeongseockhyeon/ilque/issues/51) | 미지정 (DEV 기능) | `enhancement` | Quest 생성 흐름에서 ResetPolicy 작성·선택 및 입력값 보존 |
 | [#52 부적합 Quest 데이터의 Today 조회 오류 처리](https://github.com/jeongseockhyeon/ilque/issues/52) | 미지정 (DEV 조사·수정) | `bug` | 재현 여부 확인, Today API 실패 및 FE 무한 로딩 방지 |
 | [#41 Electron 트레이·알림 및 앱 수명주기 안정화](https://github.com/jeongseockhyeon/ilque/issues/41) | M8. Electron Tray / Notification | `enhancement` | 트레이·알림과 백엔드 생명주기, 패키징 환경 DB 경로·종료 검증 |
 
-현재 열린 이슈는 총 7개입니다. #36·#37, #40, #44는 종료되었고 M6 마일스톤은 닫혔습니다. #8은 M1에서 분리한 마일스톤 미지정 안정화 작업입니다. #48은 QA 테스트 전용이며, #49–#52는 DEV 피드백 수정 작업입니다.
+현재 열린 이슈는 총 5개입니다. #49–#52는 DEV 피드백 작업이며 #41은 M8 기능 작업입니다. #8·#48과 #53은 병합된 PR의 검증 근거를 확인하고 종료했습니다.
+
+## 완료된 QA 및 버그 수정
+
+| 이슈 | 결과 |
+|---|---|
+| [#8](https://github.com/jeongseockhyeon/ilque/issues/8) | PR #55에서 Quest 입력·Service·API 검증 테스트 보완, BE test/build 통과 기록 |
+| [#48](https://github.com/jeongseockhyeon/ilque/issues/48) | PR #58·#60에서 저장 중복 방지, Execution 보존 및 정책 경계 회귀 테스트 보완, FE·BE 검증 통과 기록 |
+| [#53](https://github.com/jeongseockhyeon/ilque/issues/53) | PR #54에서 CUSTOM 요일 검증 NPE 수정, 도메인·API 회귀 테스트 및 BE test 통과 기록 |
 
 ## 역할별 다음 작업 순서
 
@@ -29,8 +35,7 @@ QA 자동화와 제품 코드 변경은 별도 세션과 이슈로 진행합니�
 
 ### QA 세션
 
-1. **#8 Quest 입력값 검증 및 백엔드 테스트**: Quest DTO, Category·ResetPolicy 연계 검증, Service/API 성공·실패 경로 및 공통 오류 Envelope 테스트를 보완합니다.
-2. **#48 M6 Quest 수정 및 Execution 보존 회귀 테스트**: 저장 중복 제출, 부적합 ResetPolicy 조합과 Quest 저장값 보존, 활성 상태·정책 재할당에 따른 기존 QuestExecution 보존, 다음 Execution의 새 정책 적용을 테스트합니다.
+1. #8 Quest 입력값 검증 및 백엔드 테스트와 #48 M6 Quest 수정 및 Execution 보존 회귀 테스트는 완료했습니다. 후속 검증은 DEV 변경 범위에 맞춰 진행합니다.
 
 테스트 중 제품 코드 결함이 발견되면 QA 이슈 범위에서 구현하지 않습니다. ResetType.CUSTOM의 현재 기간 및 Execution 연동은 별도 미완료 범위이며, 해당 테스트를 완료 조건으로 확대하지 않습니다.
 
