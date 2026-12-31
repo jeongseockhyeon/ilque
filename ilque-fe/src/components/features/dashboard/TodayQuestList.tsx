@@ -341,6 +341,16 @@ export function TodayQuestList() {
       </div>
 
       {isError && <ErrorState className="today-quest-list__inline-state" compact message={error instanceof Error ? error.message : 'Today 데이터를 갱신하지 못했습니다.'} onRetry={() => void refetch()} retrying={isFetching} />}
+      {(data?.warnings ?? []).length > 0 && (
+        <div className="today-quest-list__inline-state" role="alert">
+          <p>정책 수정이 필요한 Quest는 오늘 목록에서 제외했습니다. Quest 관리에서 확인해 주세요.</p>
+          <ul>
+            {data?.warnings.map((warning) => (
+              <li key={warning.questId}>{warning.title} (#{warning.questId}) · {warning.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {categoriesQuery.isError && <ErrorState className="today-quest-list__inline-state" compact message="Category 목록을 불러오지 못했습니다." onRetry={() => void categoriesQuery.refetch()} retrying={categoriesQuery.isFetching} />}
       {isFetching && <LoadingState className="today-quest-list__inline-state" compact message="Quest 목록 갱신 중" />}
       {filteredExecutions.length === 0 ? (

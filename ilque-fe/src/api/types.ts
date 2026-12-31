@@ -62,6 +62,13 @@ export interface CompleteExecutionRequest {
 
 export interface TodayResponse {
   executions: QuestExecutionResponse[];
+  warnings: TodayQuestWarning[];
+}
+
+export interface TodayQuestWarning {
+  questId: number;
+  title: string;
+  message: string;
 }
 
 export interface QuestExecutionHistoryResponse {
